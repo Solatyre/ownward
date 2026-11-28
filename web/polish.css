@@ -1,0 +1,21 @@
+/* ==========================================================================
+   Reading-comfort refinements (loaded after styles.css).
+   Deliberately small: no colours, shadows, gradients or animations live here.
+   All visual tokens and component styling are defined in styles.css.
+   ========================================================================== */
+
+/* Comfortable line length for prose */
+.msg-body,
+.study-summary,
+.dossier-criterion p,
+.dossier-evidence blockquote,
+.card-subtitle,
+.banner-body,
+.lec-pause-explain { max-width: 72ch; }
+
+/* Quiet secondary actions in the header */
+.status-cluster .btn--sm { font-weight: 500; }
+
+/* Text stays selectable and wraps rather than overflowing narrow screens */
+.card-header > *, .row > *, .banner > * { min-width: 0; }
+.card-title { overflow-wrap: anywhere; }

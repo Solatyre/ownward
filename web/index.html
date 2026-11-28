@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
-  <title>VivaPrep AI — Glass-Box Multi-Agent Oral &amp; Code-Defense Examiner</title>
+  <title>VivaPrep AI — Viva practice</title>
   <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/polish.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -18,24 +19,20 @@
           <div class="brand-emblem" aria-hidden="true">
             <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
-                <linearGradient id="vpGrad" x1="2" y1="2" x2="34" y2="34" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#818cf8"/>
-                  <stop offset="55%" stop-color="#6366f1"/>
-                  <stop offset="100%" stop-color="#10b981"/>
+                <linearGradient id="vpGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="currentColor"/>
+                  <stop offset="100%" stop-color="currentColor"/>
                 </linearGradient>
               </defs>
-              <rect x="2" y="2" width="32" height="32" rx="9" fill="url(#vpGrad)" fill-opacity="0.16" stroke="url(#vpGrad)" stroke-width="1.8"/>
-              <path d="M11 11.5L18 24.5L25 11.5" stroke="url(#vpGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="18" cy="11.5" r="2.2" fill="#34d399"/>
-              <path d="M8.5 26.5H27.5" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.4" stroke-linecap="round"/>
+              <rect x="2.5" y="2.5" width="31" height="31" rx="4" stroke="url(#vpGrad)" stroke-width="1.6"/>
+              <path d="M11 11.5L18 24.5L25 11.5" stroke="url(#vpGrad)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </div>
           <div class="brand-text">
             <div class="brand-title-row">
               <h1 class="brand-name">VivaPrep AI</h1>
-              <span class="brand-badge">Level 3 Glass-Box</span>
             </div>
-            <p class="brand-subtitle">Glass-Box Multi-Agent Oral &amp; Code-Defense Examiner</p>
+            <p class="brand-subtitle">Practise explaining your own work before your viva.</p>
           </div>
         </div>
 
@@ -45,7 +42,7 @@
             <span class="status-dot status-dot--live" aria-hidden="true"></span>
             <span class="status-label">AI Engine:</span>
             <strong id="status-engine-text">Connecting…</strong>
-            <span class="status-change" aria-hidden="true">Change ▾</span>
+            <span class="status-change" aria-hidden="true">Change</span>
           </button>
           <span class="status-pill" id="pill-mcp" title="Blackboard Learn MCP Server">
             <span class="status-dot status-dot--emerald" aria-hidden="true"></span>
@@ -205,8 +202,8 @@
 
     <footer class="app-footer" role="contentinfo">
       <div class="footer-inner">
-        <span>VivaPrep AI · Advisory Oral &amp; Code-Defense Examiner (Human Lecturer Retains Final Grading Authority)</span>
-        <span class="footer-meta">WCAG 2.2 AA · Zero External CDNs · Local SQLite + JSON-RPC 2.0 MCP</span>
+        <span>VivaPrep AI is a practice tool. Your lecturer keeps final say on grades.</span>
+        <span class="footer-meta">Runs locally. Nothing is sent to third-party sites.</span>
       </div>
     </footer>
   </div>

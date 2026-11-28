@@ -7,6 +7,13 @@ import { createLecturerView } from './lecturer.js';
 import { createEvalsView } from './evals.js';
 import { initEngineSwitcher } from './engine.js';
 
+// Motion override: ?motion=on|off (not persisted). Default "auto" follows prefers-reduced-motion
+// with a gentle fade-only fallback instead of removing all motion.
+(() => {
+  const q = new URLSearchParams(window.location.search).get('motion');
+  document.documentElement.dataset.motion = q === 'on' || q === 'off' ? q : 'auto';
+})();
+
 const TAB_ORDER = ['viva', 'blackboard', 'lecturer', 'evals'];
 
 const listeners = new Map();

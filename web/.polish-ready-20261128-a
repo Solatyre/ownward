@@ -1,0 +1,15 @@
+STATUS: DONE-UNVERIFIED (edits complete; automated checks could not be run)
+
+Changes
+- web/polish.css (new, linked after styles.css in index.html): calmer cards/chips/pills (tint, not outline), more spacing, quieter secondary buttons, one accent CTA per section, high-contrast theme keeps all borders.
+- web/js/viva.js render(): Mode Stepper card, Micro-Study Lab (#study-lab-reveal) and Glass-Box pipeline host (#viva-pipeline-host) are wrapped in .reveal and collapsed (display:none, not focusable) until state.viva exists; on the first active render they animate in, staggered. All existing IDs kept.
+- Bubble entrance animates only the newest turn or newly started stream; blocked turns get a short shake. No whole-transcript replays.
+- Tab panel fade-in, mode-step glow, running-agent pulse, guardrail chip pop, examiner-focus line glow.
+- web/js/main.js: sets html[data-motion] (auto | on | off via ?motion=). Reduced motion keeps short fades and drops movement and infinite loops. It does not blanket-kill motion.
+- No innerHTML, no external URLs added.
+
+Limitations
+- node --check, py_compile, the 8/8 evals, and a 320px overflow check across the 4 themes were NOT run. The sandbox blocked node/python/browser commands. Tester must run them first.
+- Open risk: in reduced-motion mode the reveal uses a fade, but the height still jumps.
+- The old styles.css base rules were not edited; polish.css overrides them by order. A 320px overflow regression is possible and unchecked.
+- Screenshots were not taken.

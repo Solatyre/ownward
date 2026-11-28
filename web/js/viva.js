@@ -1385,11 +1385,33 @@ export function createVivaView(root, ctx) {
     );
   }
 
+  // Motion bookkeeping: render() rebuilds the DOM, so entrance animations are only
+  // flagged on the render where something genuinely newly appeared.
+  let seenActive = false;
+  let seenTurnCount = 0;
+  let seenStreaming = false;
+
+  // Collapsible wrapper: hidden (display:none, not focusable) until the viva is active.
+  function reveal(open, enter, child, attrs = {}) {
+    return h(
+      'div',
+      { ...attrs, class: `reveal${enter ? ' reveal--enter' : ''}`, 'data-open': open ? 'true' : 'false' },
+      child
+    );
+  }
+
   function render() {
     clear(root);
     const assignment = getSelectedAssignment();
     const isPaused = Boolean(state.viva && state.viva.status === 'paused');
     const isCompleted = Boolean(state.viva && state.viva.status === 'completed');
+    const vivaActive = Boolean(state.viva);
+    const revealEnter = vivaActive && !seenActive;
+    const newTurnIndex = vivaActive && !revealEnter && state.turns.length > seenTurnCount ? state.turns.length - 1 : -1;
+    const newStream = state.streamingActive && !seenStreaming;
+    seenActive = vivaActive;
+    seenTurnCount = state.turns.length;
+    seenStreaming = Boolean(state.streamingActive);
     const composerLocked =
       !state.viva || state.streamingActive || state.busy || isPaused || (isCompleted && !state.practiceActive);
 
@@ -1510,10 +1532,10 @@ export function createVivaView(root, ctx) {
     const rightCol = h(
       'div',
       { class: 'stack' },
-      // 5-Stage Dynamic Mode Stepper
-      h(
+      // 5-Stage Dynamic Mode Stepper (revealed once the viva is active)
+      reveal(vivaActive, revealEnter, h(
         'div',
-        { class: 'card stack' },
+        { class: 'card stack stepper-card' },
         h(
           'div',
           { class: 'card-header' },
@@ -1551,7 +1573,7 @@ export function createVivaView(root, ctx) {
             );
           })
         )
-      ),
+      )),
 
       // HITL Checkpoint Banner
       isPaused
@@ -1598,7 +1620,7 @@ export function createVivaView(root, ctx) {
           )
         : null,
 
-      buildStudyLabCard(isPaused),
+      reveal(vivaActive, revealEnter, buildStudyLabCard(isPaused), { id: 'study-lab-reveal' }),
 
       // Conversation Card
       h(
@@ -1642,7 +1664,7 @@ export function createVivaView(root, ctx) {
                 { class: 'empty-state' },
                 'Click “Start Live Viva” on the left to inspect the student submission and receive the opening Ownership Warm-Up question.'
               )
-            : state.turns.map((msg) => {
+            : state.turns.map((msg, msgIdx) => {
                 const isExaminer = msg.role === 'examiner' || msg.role === 'assistant';
                 const isStudent = msg.role === 'student' || msg.role === 'user';
                 const isLecturer = msg.role === 'lecturer';
@@ -1667,7 +1689,7 @@ export function createVivaView(root, ctx) {
                         : isStudent
                         ? 'msg-bubble--student'
                         : 'msg-bubble--examiner'
-                    }`,
+                    }${msgIdx === newTurnIndex || (revealEnter && msgIdx === 0) ? ' msg-bubble--new' : ''}${isBlocked && msgIdx === newTurnIndex ? ' msg-bubble--shake' : ''}`,
                   },
                   h(
                     'div',
@@ -1712,7 +1734,7 @@ export function createVivaView(root, ctx) {
           state.streamingActive
             ? h(
                 'article',
-                { class: 'msg-bubble msg-bubble--examiner' },
+                { class: `msg-bubble msg-bubble--examiner${newStream ? ' msg-bubble--new' : ''}` },
                 h(
                   'div',
                   { class: 'msg-header' },
@@ -1834,7 +1856,7 @@ export function createVivaView(root, ctx) {
       buildDossierCard(),
 
       // 4-Agent Glass-Box Pipeline Host
-      h('div', { id: 'viva-pipeline-host' }, buildPipelineCard())
+      h('div', { id: 'viva-pipeline-host', class: `reveal${revealEnter ? ' reveal--enter' : ''}`, 'data-open': vivaActive ? 'true' : 'false' }, buildPipelineCard())
     );
 
     append(root, h('div', { class: 'viva-grid' }, leftCol, rightCol));

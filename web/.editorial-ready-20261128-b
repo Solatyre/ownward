@@ -1,0 +1,5 @@
+STATUS: DONE (CSS/HTML edits complete; NOT browser-verified)
+FILES CHANGED: web/styles.css (rewritten), web/polish.css (rewritten, small), web/index.html (brand/footer/title text, flat SVG logo)
+JS: untouched by this task.
+VERIFIED: no automated checks could run. node --check, py_compile, evals and Playwright were blocked by permission prompts. Only grep checks were done: no external URLs or @import in CSS/HTML, and every SVG id (vpGrad) is kept.
+NOT VERIFIED: rendering in all 4 themes, 320px overflow, contrast ratios (values chosen by calculation only), 8/8 evals.
