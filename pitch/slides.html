@@ -78,8 +78,7 @@
   }
 
   [data-theme="light"] body {
-    background-image:
-      radial-gradient(var(--grid-dot) 1px, transparent 1px);
+    background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
     background-size: 26px 26px;
   }
 
@@ -95,7 +94,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 10px 22px;
+    padding: 8px 22px;
     border-bottom: 1px solid var(--border);
     background: var(--bg-elev);
     gap: 12px;
@@ -143,7 +142,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    transition: border-color 0.15s ease, transform 0.1s ease, background 0.15s ease;
+    transition: border-color 0.15s ease, background 0.15s ease;
   }
 
   .ctrl-btn:hover {
@@ -172,7 +171,7 @@
     color: var(--text-muted);
   }
 
-  /* Deck Stage */
+  /* Deck stage */
   .stage {
     position: relative;
     flex: 1;
@@ -180,9 +179,11 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 18px 28px;
+    padding: 12px 24px;
   }
 
+  /* Each slide is a fixed column: head (auto) / body (flex, top-aligned) / foot (pinned bottom).
+     Body content is sized to fit so nothing is centred into the header or footer. */
   .slide {
     display: none;
     width: 100%;
@@ -193,9 +194,9 @@
     border: 1px solid var(--border);
     border-radius: 18px;
     box-shadow: var(--shadow);
-    padding: 34px 42px;
+    padding: 26px 36px 18px;
     flex-direction: column;
-    justify-content: space-between;
+    gap: 14px;
     overflow: hidden;
     position: relative;
   }
@@ -215,7 +216,7 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: 16px;
-    margin-bottom: 14px;
+    flex-shrink: 0;
   }
 
   .eyebrow {
@@ -233,14 +234,14 @@
   h1, h2, h3, p { margin: 0; }
 
   h1 {
-    font-size: clamp(34px, 4.2vw, 54px);
+    font-size: clamp(34px, 4vw, 50px);
     line-height: 1.08;
     letter-spacing: -0.025em;
     font-weight: 800;
   }
 
   h2 {
-    font-size: clamp(24px, 2.7vw, 34px);
+    font-size: clamp(24px, 2.5vw, 32px);
     line-height: 1.15;
     letter-spacing: -0.02em;
     font-weight: 800;
@@ -249,14 +250,14 @@
   h3 {
     font-size: 16px;
     font-weight: 700;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
   }
 
   .subtitle {
-    font-size: clamp(15px, 1.5vw, 19px);
+    font-size: clamp(15px, 1.4vw, 18px);
     color: var(--text-soft);
     line-height: 1.45;
-    max-width: 78ch;
+    max-width: 70ch;
   }
 
   .slide-num-pill {
@@ -272,12 +273,12 @@
   }
 
   .slide-body {
-    flex: 1;
+    flex: 1 1 auto;
     min-height: 0;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: 16px;
+    justify-content: flex-start;
+    gap: 14px;
   }
 
   .slide-foot {
@@ -285,47 +286,28 @@
     align-items: center;
     justify-content: space-between;
     padding-top: 10px;
-    margin-top: 10px;
     border-top: 1px solid var(--border);
     font-size: 11.5px;
     color: var(--text-muted);
     gap: 12px;
+    flex-shrink: 0;
+    margin-top: auto;
   }
 
   /* Layout helpers */
-  .grid-2 {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-  }
-
-  .grid-3 {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-  }
-
-  .grid-4 {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-  }
-
-  .grid-asymmetric {
-    display: grid;
-    grid-template-columns: 1.15fr 0.85fr;
-    gap: 18px;
-    align-items: stretch;
-  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 
   .card {
     background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: 14px;
-    padding: 16px 18px;
+    padding: 14px 16px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
+    min-width: 0;
   }
 
   .card.accent { border-color: var(--border-strong); background: linear-gradient(180deg, var(--accent-bg), var(--bg-card)); }
@@ -333,11 +315,9 @@
   .card.warn { border-color: rgba(251, 191, 36, 0.45); background: linear-gradient(180deg, var(--warn-bg), var(--bg-card)); }
   .card.danger { border-color: rgba(251, 113, 133, 0.45); background: linear-gradient(180deg, var(--danger-bg), var(--bg-card)); }
 
-  .pill-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
+  .card p, .card li { font-size: 13.5px; line-height: 1.42; color: var(--text-soft); }
+
+  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
 
   .pill {
     display: inline-flex;
@@ -350,6 +330,7 @@
     border: 1px solid var(--border);
     background: var(--bg-card-2);
     color: var(--text-soft);
+    align-self: flex-start;
   }
 
   .pill.indigo { background: var(--accent-bg); color: var(--accent); border-color: var(--border-strong); }
@@ -359,7 +340,7 @@
   .pill.danger { background: var(--danger-bg); color: var(--danger); border-color: rgba(251, 113, 133, 0.45); }
 
   .big-stat {
-    font-size: clamp(40px, 4.5vw, 56px);
+    font-size: 40px;
     font-weight: 900;
     line-height: 1;
     letter-spacing: -0.03em;
@@ -375,18 +356,15 @@
     padding-left: 18px;
     display: flex;
     flex-direction: column;
-    gap: 7px;
-    font-size: 14px;
+    gap: 6px;
+    font-size: 13.5px;
     line-height: 1.42;
     color: var(--text-soft);
   }
 
   .list strong { color: var(--text); }
 
-  .mono {
-    font-family: var(--font-mono);
-    font-size: 0.92em;
-  }
+  .mono { font-family: var(--font-mono); font-size: 0.92em; }
 
   .code-box {
     font-family: var(--font-mono);
@@ -395,62 +373,26 @@
     background: var(--bg);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 12px 14px;
+    padding: 10px 12px;
     color: var(--text-soft);
-    overflow: hidden;
   }
 
   .code-line { display: flex; gap: 10px; padding: 1px 6px; border-radius: 4px; }
   .code-line.hl { background: var(--accent-bg); border-left: 3px solid var(--accent); color: var(--text); font-weight: 700; }
   .ln { color: var(--text-muted); user-select: none; min-width: 20px; text-align: right; }
 
-  .svg-wrap {
-    width: 100%;
-    background: #0b1120;
-    border: 1px solid rgba(148, 163, 184, 0.28);
-    border-radius: 14px;
-    padding: 10px 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  [data-theme="light"] .svg-wrap {
-    border: 2px solid #0f172a;
-  }
-
-  .svg-wrap svg {
-    width: 100%;
-    height: auto;
-    display: block;
-  }
-
-  table.metrics {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-  }
-
+  table.metrics { width: 100%; border-collapse: collapse; font-size: 13px; }
   table.metrics th, table.metrics td {
     text-align: left;
-    padding: 7px 10px;
+    padding: 6px 10px;
     border-bottom: 1px solid var(--border);
+    vertical-align: top;
   }
-
   table.metrics th {
     font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--text-muted);
-  }
-
-  /* Hero Slide 1 */
-  .hero-layout {
-    display: grid;
-    grid-template-columns: 1.25fr 0.75fr;
-    gap: 28px;
-    align-items: center;
-    height: 100%;
   }
 
   .hero-title-accent {
@@ -465,60 +407,52 @@
     color: var(--accent);
   }
 
-  /* Demo timeline */
-  .timeline {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 10px;
-  }
-
-  .beat {
+  /* Flow steps (slide 4) */
+  .step {
     background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: 12px;
-    padding: 11px 12px;
+    padding: 12px 14px;
     display: flex;
     flex-direction: column;
     gap: 5px;
-    position: relative;
   }
 
-  .beat-time {
+  .step-num {
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 800;
     color: var(--accent-2);
   }
 
-  .beat-title {
-    font-size: 13px;
-    font-weight: 800;
-    color: var(--text);
+  /* Demo strip (slide 7) */
+  .beat {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
   }
 
-  .beat-desc {
-    font-size: 11.8px;
-    line-height: 1.35;
-    color: var(--text-muted);
-  }
+  .beat-time { font-family: var(--font-mono); font-size: 11px; font-weight: 800; color: var(--accent-2); }
+  .beat-title { font-size: 13px; font-weight: 800; color: var(--text); }
+  .beat-desc { font-size: 12px; line-height: 1.35; color: var(--text-muted); }
 
-  /* Bottom navigation & progress */
+  /* Bottom navigation */
   .bottombar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 10px 22px;
+    padding: 8px 22px;
     border-top: 1px solid var(--border);
     background: var(--bg-elev);
     flex-shrink: 0;
     gap: 16px;
   }
 
-  .dots {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
+  .dots { display: flex; align-items: center; gap: 8px; }
 
   .dot {
     width: 28px;
@@ -542,13 +476,13 @@
     outline-offset: 2px;
   }
 
-  /* Speaker Notes Drawer */
+  /* Speaker notes drawer */
   .notes-drawer {
     display: none;
     border-top: 2px solid var(--accent);
     background: var(--bg-card);
-    padding: 12px 24px;
-    max-height: 150px;
+    padding: 10px 24px;
+    max-height: 140px;
     overflow-y: auto;
     flex-shrink: 0;
   }
@@ -564,17 +498,11 @@
     margin-bottom: 4px;
   }
 
-  .notes-text {
-    font-size: 13.5px;
-    line-height: 1.5;
-    color: var(--text-soft);
-  }
+  .notes-text { font-size: 13px; line-height: 1.5; color: var(--text-soft); }
 
   @media (max-width: 980px) {
     .slide { padding: 20px 22px; overflow-y: auto; }
-    .hero-layout, .grid-asymmetric, .grid-2, .grid-3, .grid-4, .timeline {
-      grid-template-columns: 1fr;
-    }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -597,7 +525,7 @@
       <span class="brand-tag">Reply AI on Campus UK · L1 / L2 / L3</span>
     </div>
     <div class="controls">
-      <button type="button" class="ctrl-btn" id="btn-theme" aria-pressed="false" title="Toggle Studio Dark / High-Contrast Light (T)">
+      <button type="button" class="ctrl-btn" id="btn-theme" aria-pressed="false" title="Toggle theme (T)">
         <span id="theme-label">High-Contrast Light</span> <span class="kbd">T</span>
       </button>
       <button type="button" class="ctrl-btn" id="btn-notes" aria-pressed="false" title="Toggle Speaker Notes (N)">
@@ -611,626 +539,332 @@
 
   <main class="stage" id="deck-stage" aria-live="polite">
 
-    <!-- SLIDE 1: TITLE HERO -->
-    <section class="slide active" data-slide="1" data-notes="0:00–0:30 (30s). Hook: Hi everyone — I'm presenting VivaPrep AI, a Glass-Box Multi-Agent Oral and Code-Defense Viva Examiner built for Reply's AI on Campus UK challenge across Levels 1, 2, and 3. With generative AI now ubiquitous in university coursework, lecturers want to return to 1-on-1 oral vivas to verify real understanding — but they simply don't have 75 hours per cohort. VivaPrep AI connects natively to Blackboard Learn via MCP, inspects a student's actual code or essay line-by-line, adapts live across 4 pedagogical modes, and escalates seamlessly to a human lecturer with Pause-Override-Resume control.">
+    <!-- SLIDE 1: TITLE -->
+    <section class="slide active" data-slide="1" data-notes="0:00–0:30. Hi, I'm presenting VivaPrep AI for Reply's AI on Campus UK challenge. Generative AI makes coursework easy to produce, so lecturers want evidence that students understand their own work. VivaPrep AI asks each student short questions about their own code or essay, then gives the lecturer a simple review list. The lecturer stays in charge of every decision.">
+      <div class="slide-head">
+        <div>
+          <div class="eyebrow"><span>Sheffield · Reply AI on Campus UK · Levels 1, 2 &amp; 3</span></div>
+          <h1><span class="hero-title-accent">VivaPrep AI</span></h1>
+        </div>
+        <span class="slide-num-pill">01 / 07</span>
+      </div>
       <div class="slide-body">
-        <div class="hero-layout">
-          <div style="display:flex;flex-direction:column;gap:18px;">
-            <div class="eyebrow">
-              <span>Sheffield · HackSheffield / Reply Challenge</span>
-              <span>•</span>
-              <span>Level 1 · Level 2 · Level 3</span>
-            </div>
-            <h1>
-              <span class="hero-title-accent">VivaPrep AI</span><br>
-              Scaling 1-on-1 Oral &amp; Code-Defense Vivas for the Post-GenAI University
-            </h1>
-            <p class="subtitle">
-              A glass-box multi-agent viva examiner with a native <strong>Blackboard Learn MCP Server</strong>, programmatic Python guardrails, WCAG 2.2 AA voice accessibility, and atomic <strong>Lecturer Human-in-the-Loop</strong> control.
-            </p>
-            <div class="pill-row">
-              <span class="pill indigo">Reply AI on Campus UK (L1/L2/L3)</span>
-              <span class="pill emerald">OpenAI Everyday Access</span>
-              <span class="pill sky">SWICS Inclusive Hack</span>
-              <span class="pill warn">TechVision Unique Tech Stack</span>
-            </div>
-            <div class="grid-4" style="margin-top:4px;">
-              <div class="card" style="padding:11px 12px;">
-                <span class="mono" style="font-size:11px;color:var(--accent);font-weight:800;">MCP 2024-11-05</span>
-                <strong style="font-size:13px;">Blackboard Learn</strong>
-                <span style="font-size:11.5px;color:var(--text-muted);">4 JSON-RPC tools</span>
-              </div>
-              <div class="card" style="padding:11px 12px;">
-                <span class="mono" style="font-size:11px;color:var(--accent-2);font-weight:800;">4-AGENT HARNESS</span>
-                <strong style="font-size:13px;">Glass-Box SSE</strong>
-                <span style="font-size:11.5px;color:var(--text-muted);">Live mode-switching</span>
-              </div>
-              <div class="card" style="padding:11px 12px;">
-                <span class="mono" style="font-size:11px;color:var(--accent-3);font-weight:800;">LECTURER HITL</span>
-                <strong style="font-size:13px;">Pause &amp; Resume</strong>
-                <span style="font-size:11.5px;color:var(--text-muted);">Atomic SQLite state</span>
-              </div>
-              <div class="card" style="padding:11px 12px;">
-                <span class="mono" style="font-size:11px;color:var(--warn);font-weight:800;">WCAG 2.2 AA</span>
-                <strong style="font-size:13px;">Voice + 4 Themes</strong>
-                <span style="font-size:11.5px;color:var(--text-muted);">Four accessible themes</span>
-              </div>
-            </div>
+        <p class="subtitle" style="font-size:clamp(18px,1.9vw,24px);color:var(--text);font-weight:700;">
+          Check that students understand their own work, and show lecturers who needs review next.
+        </p>
+        <p class="subtitle">
+          Students answer short viva-style questions about their own code or essay. The lecturer sees a plain review list and a recommended next-lecture focus. Technical detail is available on request.
+        </p>
+        <div class="grid-3" style="margin-top:6px;">
+          <div class="card accent">
+            <span class="pill indigo">For lecturers</span>
+            <h3>Lecturer Review</h3>
+            <p>One advisory report per student, with quoted evidence. The final grade stays with the lecturer.</p>
           </div>
-
-          <div class="svg-wrap" style="padding:20px;">
-            <svg viewBox="0 0 360 360" role="img" aria-label="VivaPrep AI glass-box viva examiner emblem">
-              <defs>
-                <linearGradient id="heroG1" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#818cf8"/>
-                  <stop offset="50%" stop-color="#38bdf8"/>
-                  <stop offset="100%" stop-color="#34d399"/>
-                </linearGradient>
-              </defs>
-              <circle cx="180" cy="180" r="148" fill="none" stroke="rgba(129,140,248,0.22)" stroke-width="1.5" stroke-dasharray="6 6"/>
-              <circle cx="180" cy="180" r="108" fill="none" stroke="rgba(52,211,153,0.25)" stroke-width="1.5"/>
-              <polygon points="180,58 286,119 286,241 180,302 74,241 74,119" fill="rgba(129,140,248,0.1)" stroke="url(#heroG1)" stroke-width="2.5"/>
-              <!-- Center voice wave -->
-              <rect x="142" y="164" width="8" height="32" rx="4" fill="#818cf8"/>
-              <rect x="158" y="148" width="8" height="64" rx="4" fill="#38bdf8"/>
-              <rect x="174" y="134" width="12" height="92" rx="6" fill="url(#heroG1)"/>
-              <rect x="194" y="150" width="8" height="60" rx="4" fill="#34d399"/>
-              <rect x="210" y="166" width="8" height="28" rx="4" fill="#34d399"/>
-              <!-- 4 Orbital Nodes -->
-              <g font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" text-anchor="middle">
-                <rect x="115" y="14" width="130" height="28" rx="14" fill="#131c33" stroke="#818cf8" stroke-width="1.5"/>
-                <text x="180" y="32" fill="#e2e8f0">Blackboard MCP</text>
-
-                <rect x="242" y="166" width="112" height="28" rx="14" fill="#131c33" stroke="#38bdf8" stroke-width="1.5"/>
-                <text x="298" y="184" fill="#e2e8f0">4-Agent Core</text>
-
-                <rect x="115" y="318" width="130" height="28" rx="14" fill="#131c33" stroke="#34d399" stroke-width="1.5"/>
-                <text x="180" y="336" fill="#e2e8f0">Lecturer HITL</text>
-
-                <rect x="6" y="166" width="112" height="28" rx="14" fill="#131c33" stroke="#fbbf24" stroke-width="1.5"/>
-                <text x="62" y="184" fill="#e2e8f0">Guardrail Gate</text>
-              </g>
-            </svg>
+          <div class="card warn">
+            <span class="pill warn">For lecturers</span>
+            <h3>Students needing review</h3>
+            <p>Criteria scoring below 70, with the submission lines they refer to.</p>
           </div>
+          <div class="card emerald">
+            <span class="pill emerald">For lecturers</span>
+            <h3>Recommended next-lecture focus</h3>
+            <p>The criteria the cohort found hardest, so teaching time goes where it helps most.</p>
+          </div>
+        </div>
+        <div class="pill-row" style="margin-top:4px;">
+          <span class="pill indigo">Reply AI on Campus UK (L1/L2/L3)</span>
+          <span class="pill emerald">OpenAI Everyday Access</span>
+          <span class="pill sky">SWICS Inclusive Hack</span>
+          <span class="pill warn">TechVision Unique Tech Stack</span>
         </div>
       </div>
       <div class="slide-foot">
-        <span>VivaPrep AI · Local-first + Cloud-ready Multi-Agent Oral Examiner</span>
-        <span>Navigate: ← / → / Space · T Theme · N Notes · F Fullscreen</span>
+        <span>Advisory only: scores are not proof of authorship or misconduct</span>
+        <span>Runs locally · offline deck · sandbox demo, not a live university connection</span>
       </div>
     </section>
 
-    <!-- SLIDE 2: THE ASSESSMENT CRISIS -->
-    <section class="slide" data-slide="2" data-notes="0:30–1:15 (45s). HEPI 2025 surveyed 1,041 students: 88% reported using generative AI for assessments. This is context, not evidence of misconduct. Jisc 2024/25 found 37% of respondents lacked a suitable device at some point. EEF Feedback concerns school learning; its actionable-feedback principles inspire our design but do not establish university or VivaPrep outcomes. The 75-hour figure is an illustrative 300 times 15-minute calculation. All pilot savings remain unmeasured. Full verified references are in evidence.md.">
+    <!-- SLIDE 2: PROBLEM -->
+    <section class="slide" data-slide="2" data-notes="0:30–1:15. HEPI 2025 surveyed 1,041 students; 88% reported using generative AI for assessments. That is context, not evidence of misconduct. Jisc 2024/25 found 37% of respondents lacked a suitable device at some point. The 75-hour figure is illustrative arithmetic: 300 students times 15 minutes. Pilot savings are not measured. Full references are in evidence.md.">
       <div class="slide-head">
         <div>
-          <div class="eyebrow">01 · Problem &amp; UK Higher-Ed Evidence</div>
-          <h2>The Assessment Crisis: Oral Vivas Don't Scale by Hand</h2>
+          <div class="eyebrow">01 · The problem</div>
+          <h2>Oral vivas don't scale by hand</h2>
         </div>
         <span class="slide-num-pill">02 / 07</span>
       </div>
       <div class="slide-body">
         <div class="grid-3">
           <div class="card danger">
-            <span class="pill danger" style="align-self:flex-start;">HEPI 2025 Survey</span>
+            <span class="pill danger">HEPI 2025 · UK students</span>
             <div class="big-stat danger">88%</div>
-            <h3>Surveyed Undergraduates Used GenAI for Assessments</h3>
-            <p style="font-size:13.5px;color:var(--text-soft);line-height:1.42;">
-              Published in the <strong>HEPI 2025 Student Generative AI Survey</strong>: 1,041 respondents. Our design question: how can lecturers gather evidence of understanding alongside submitted work?
-            </p>
+            <p>of 1,041 surveyed undergraduates reported using generative AI for assessments. Context, not evidence of misconduct.</p>
           </div>
           <div class="card warn">
-            <span class="pill warn" style="align-self:flex-start;">The Cohort Math</span>
+            <span class="pill warn">Illustrative arithmetic</span>
             <div class="big-stat warn">75 hrs</div>
-            <h3>Per Lab for 1-on-1 Oral Vivas</h3>
-            <p style="font-size:13.5px;color:var(--text-soft);line-height:1.42;">
-              <strong>300 students × 15 min viva = 75 lecturer hours</strong> in an illustrative scenario, before preparation or marking. This is arithmetic, not a measured university baseline.
-            </p>
+            <p>300 students × 15-minute viva. Not a measured university baseline.</p>
           </div>
           <div class="card accent">
-            <span class="pill indigo" style="align-self:flex-start;">Inclusion &amp; Pedagogy</span>
-            <div class="big-stat">2 Gaps</div>
-            <h3>Access Equity &amp; Feedback Load</h3>
-            <p style="font-size:13.5px;color:var(--text-soft);line-height:1.42;">
-              <strong>Jisc 2024/25:</strong> 37% of respondents lacked a suitable device at some point. <strong>EEF Feedback:</strong> specific, actionable feedback informs our design; this is school-level evidence, not validation of VivaPrep.
-            </p>
+            <span class="pill indigo">Jisc 2024/25</span>
+            <div class="big-stat">37%</div>
+            <p>of respondents lacked a suitable device at some point. Access has to be designed in.</p>
           </div>
         </div>
-
-        <div class="svg-wrap" style="padding:14px 18px;">
-          <svg viewBox="0 0 920 138" role="img" aria-label="Comparison of manual oral viva workload versus VivaPrep AI lecturer triage">
-            <g font-family="Segoe UI, Arial, sans-serif">
-              <text x="16" y="24" fill="#94a3b8" font-size="12" font-weight="700">ILLUSTRATIVE WORKLOAD SCENARIO · PILOT SAVINGS NOT YET MEASURED</text>
-              <!-- Bar 1 -->
-              <text x="16" y="60" fill="#f1f5f9" font-size="13" font-weight="700">Manual 1-on-1 Vivas</text>
-              <rect x="200" y="42" width="620" height="26" rx="6" fill="rgba(251,113,133,0.22)" stroke="#fb7185" stroke-width="1.5"/>
-              <rect x="200" y="42" width="620" height="26" rx="6" fill="rgba(251,113,133,0.35)"/>
-              <text x="214" y="59" fill="#ffe4e6" font-size="12" font-weight="700">300 × 15 min = 75 hours · Assumed individual viva duration</text>
-              <text x="832" y="60" fill="#fb7185" font-size="13" font-weight="800">75 hrs</text>
-
-              <!-- Bar 2 -->
-              <text x="16" y="106" fill="#f1f5f9" font-size="13" font-weight="700">VivaPrep AI + HITL</text>
-              <rect x="200" y="88" width="620" height="26" rx="6" fill="rgba(52,211,153,0.12)" stroke="rgba(52,211,153,0.45)" stroke-width="1.5"/>
-              <rect x="200" y="88" width="135" height="26" rx="6" fill="none"/>
-              <text x="212" y="105" fill="#d1fae5" font-size="12" font-weight="700">To be measured</text>
-              <text x="350" y="105" fill="#94a3b8" font-size="12">Pilot: measure total review time, including unflagged reports</text>
-              <text x="832" y="106" fill="#34d399" font-size="12.5" font-weight="800">Target KPI</text>
-            </g>
-          </svg>
+        <div class="card" style="padding:14px 18px;">
+          <h3>The gap</h3>
+          <p>Lecturers need evidence of understanding alongside submitted work, without spending 75 hours per cohort. VivaPrep AI is a design proposal, and its pilot workload savings are still to be measured.</p>
         </div>
       </div>
       <div class="slide-foot">
-        <span>Sources [1–3]: HEPI 2025 · Jisc HE students 2024/25 · EEF Feedback (schools). Full references: evidence.md</span>
-        <span>Target pilot workload savings are deployment KPIs, not pre-measured trial claims</span>
+        <span>Sources: HEPI 2025 Student Generative AI Survey · Jisc HE students 2024/25 · EEF Feedback (school-level principles, not validation)</span>
+        <span>Full references: evidence.md</span>
       </div>
     </section>
 
-    <!-- SLIDE 3: WHY AI IS ACTUALLY NEEDED -->
-    <section class="slide" data-slide="3" data-notes="1:15–1:55 (40s). Reply judges rightly ask: why do you actually need AI here instead of a Moodle quiz or an autograder? Because autograders test output, not understanding, and automated authorship judgements require careful validation. Every student's code structure, variable naming, bug history, and essay argument is unique. VivaPrep AI parses their actual submission with a real Python AST and structural analyzer, pinpoints specific lines like an edge-case boundary in binary search, and adapts turn-by-turn across four distinct pedagogical modes — moving from Ownership Warm-Up to Socratic Deep-Dive, escalating strong defenses into Devil's Advocate, or de-escalating struggling students into Supportive Scaffold without ever leaking the rubric key.">
+    <!-- SLIDE 3: WHY AI -->
+    <section class="slide" data-slide="3" data-notes="1:15–1:55. Why not a quiz or an autograder? Autograders test output, not understanding. VivaPrep AI reads the student's actual code, points to a specific line, and asks about it. It then adapts: it starts gently, pushes strong answers with edge cases, and supports a student who is stuck, without ever revealing the rubric answer key.">
       <div class="slide-head">
         <div>
-          <div class="eyebrow">02 · Pedagogical Necessity</div>
-          <h2>Why AI Is Actually Needed — Beyond Autograders &amp; Detectors</h2>
+          <div class="eyebrow">02 · Why AI is needed</div>
+          <h2>Autograders check answers. VivaPrep asks about the student's own code.</h2>
         </div>
         <span class="slide-num-pill">03 / 07</span>
       </div>
       <div class="slide-body">
-        <div class="grid-asymmetric">
+        <div class="grid-2" style="align-items:stretch;">
           <div class="card">
-            <h3>Every Student's Submission &amp; Reasoning Path Is Unique</h3>
-            <div class="code-box" aria-label="Highlighted student submission code snippet">
+            <h3>An example question</h3>
+            <div class="code-box" aria-label="Student code snippet with a highlighted line">
               <div class="code-line"><span class="ln">11</span><span>def lookup_sku(catalog, target_sku):</span></div>
-              <div class="code-line"><span class="ln">12</span><span>&nbsp;&nbsp;low, high = 0, len(catalog) - 1</span></div>
-              <div class="code-line hl"><span class="ln">13</span><span>&nbsp;&nbsp;while low &lt;= high:  # ← EXAMINER FOCUS (AST Line 13)</span></div>
+              <div class="code-line hl"><span class="ln">13</span><span>&nbsp;&nbsp;while low &lt;= high:</span></div>
               <div class="code-line hl"><span class="ln">14</span><span>&nbsp;&nbsp;&nbsp;&nbsp;mid = (low + high) // 2</span></div>
-              <div class="code-line"><span class="ln">15</span><span>&nbsp;&nbsp;&nbsp;&nbsp;if catalog[mid]["sku"] == target_sku: return mid</span></div>
             </div>
-            <div class="card accent" style="padding:12px 14px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <span class="pill indigo" style="font-size:11px;">Examiner Probe · Line 13–14</span>
-                <span class="mono" style="font-size:11px;color:var(--accent-2);">Rubric: Edge Cases &amp; Invariants</span>
-              </div>
-              <p style="font-size:13.5px;color:var(--text);line-height:1.45;">
-                "On <strong>line 13</strong> you used <span class="mono">low &lt;= high</span> rather than <span class="mono">low &lt; high</span>. Walk me through what happens to <span class="mono">mid</span> on a single-element catalog where <span class="mono">target_sku</span> is absent."
-              </p>
-            </div>
-            <div class="grid-2" style="gap:10px;">
-              <div class="card" style="padding:10px 12px;background:var(--bg-card-2);">
-                <strong style="font-size:12.5px;color:var(--danger);">✕ Static Quiz / AI Detector</strong>
-                <span style="font-size:12px;color:var(--text-muted);">Tests memorisation or guesses authorship probabilistically; high false-positive anxiety.</span>
-              </div>
-              <div class="card" style="padding:10px 12px;background:var(--bg-card-2);">
-                <strong style="font-size:12.5px;color:var(--accent-2);">✓ VivaPrep AI Examiner</strong>
-                <span style="font-size:12px;color:var(--text-muted);">Reads actual code/essay AST, cites exact lines, probes live reasoning across CS, Engineering &amp; Law.</span>
-              </div>
+            <div class="card accent" style="padding:10px 12px;">
+              <p style="color:var(--text);">"On <strong>line 13</strong> you used <span class="mono">low &lt;= high</span>. What happens to <span class="mono">mid</span> when the catalog has one item and <span class="mono">target_sku</span> is missing?"</p>
             </div>
           </div>
-
           <div class="card">
-            <h3>4 Dynamic Pedagogical Modes</h3>
-            <p style="font-size:12.5px;color:var(--text-muted);">Driven in real time by the <strong>Viva Supervisor</strong> based on answer grounding &amp; depth:</p>
-            <div style="display:flex;flex-direction:column;gap:9px;margin-top:4px;">
-              <div class="card" style="padding:10px 12px;border-left:4px solid var(--accent-3);">
-                <div style="display:flex;justify-content:space-between;">
-                  <strong style="font-size:13px;">1. Ownership Warm-Up</strong>
-                  <span class="mono" style="font-size:11px;color:var(--accent-3);">START</span>
-                </div>
-                <span style="font-size:12px;color:var(--text-soft);">Low-anxiety opening anchored to a concrete function or thesis in their own work.</span>
-              </div>
-              <div class="card" style="padding:10px 12px;border-left:4px solid var(--accent);">
-                <div style="display:flex;justify-content:space-between;">
-                  <strong style="font-size:13px;">2. Socratic Deep-Dive</strong>
-                  <span class="mono" style="font-size:11px;color:var(--accent);">PARTIAL</span>
-                </div>
-                <span style="font-size:12px;color:var(--text-soft);">Follow-up questions targeting missing invariants, complexity, or statutory citations.</span>
-              </div>
-              <div class="card" style="padding:10px 12px;border-left:4px solid var(--accent-2);">
-                <div style="display:flex;justify-content:space-between;">
-                  <strong style="font-size:13px;">3. Devil's Advocate</strong>
-                  <span class="mono" style="font-size:11px;color:var(--accent-2);">STRONG</span>
-                </div>
-                <span style="font-size:12px;color:var(--text-soft);">Pushes strong students with adversarial edge cases, race conditions, or counter-arguments.</span>
-              </div>
-              <div class="card" style="padding:10px 12px;border-left:4px solid var(--warn);">
-                <div style="display:flex;justify-content:space-between;">
-                  <strong style="font-size:13px;">4. Supportive Scaffold</strong>
-                  <span class="mono" style="font-size:11px;color:var(--warn);">STUCK</span>
-                </div>
-                <span style="font-size:12px;color:var(--text-soft);">De-escalates &amp; breaks down the concept step-by-step — never leaking the rubric key.</span>
-              </div>
-            </div>
+            <h3>Four adaptive modes</h3>
+            <ul class="list">
+              <li><strong>Warm-Up:</strong> a gentle opening on one function in their own work.</li>
+              <li><strong>Socratic Deep-Dive:</strong> follow-ups on missing reasoning.</li>
+              <li><strong>Devil's Advocate:</strong> harder edge cases for strong answers.</li>
+              <li><strong>Supportive Scaffold:</strong> step-by-step help when a student is stuck.</li>
+            </ul>
           </div>
         </div>
       </div>
       <div class="slide-foot">
-        <span>Works across disciplines: COM1001 (Algorithms) · COM2008 (Graphs) · EEE118 (Embedded) · LAW204 (AI Governance Case Brief)</span>
-        <span>Multi-tier AI: Cloud API → Local CLI → Smart Structural AST Engine</span>
+        <span>Works across disciplines: COM1001 Algorithms · COM2008 Graphs · EEE118 Embedded · LAW204 Law</span>
+        <span>The rubric answer key is never shown to students</span>
       </div>
     </section>
 
-    <!-- SLIDE 4: BLACKBOARD LEARN MCP INGESTION -->
-    <section class="slide" data-slide="4" data-notes="1:55–2:40 (45s). Start with University / Institution: Sheffield, Manchester, Leeds, Imperial, Bristol or Custom. The university dropdown configures context; it is not evidence of a partnership. Demonstrate the built-in sandbox explicitly, not a live university connection. Extract COM1001, inspect prompt-injection quarantine and sync to Live Viva. The standalone MCP server exposes four typed tools over JSON-RPC 2.0. Upload and opt-in HTTPS REST are additional sources; live REST requires authorised institutional access.">
+    <!-- SLIDE 4: BLACKBOARD -->
+    <section class="slide" data-slide="4" data-notes="1:55–2:40. Start by choosing a university, or Custom. Here I use the labelled Sheffield sandbox, which is demonstration content and not a live Blackboard connection or an endorsement. Extract the COM1001 assignment. The Blackboard MCP server quarantines an injected instruction in the notes before anything is stored. Then the clean pack, with the rubric, lecture notes and student work, starts the live viva.">
       <div class="slide-head">
         <div>
-          <div class="eyebrow">03 · University VLE Integration</div>
-          <h2>Choose a University. Import a Rubric. Inspect the Evidence.</h2>
+          <div class="eyebrow">03 · Blackboard integration</div>
+          <h2>Choose a university, import the rubric, check the evidence</h2>
         </div>
         <span class="slide-num-pill">04 / 07</span>
       </div>
       <div class="slide-body">
-        <div class="svg-wrap" style="padding:14px;">
-          <svg viewBox="0 0 940 210" role="img" aria-label="Blackboard Learn MCP JSON-RPC 2.0 ingestion and prompt-injection quarantine flow">
-            <defs>
-              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M0,1 L8,5 L0,9 z" fill="#818cf8"/>
-              </marker>
-              <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M0,1 L8,5 L0,9 z" fill="#34d399"/>
-              </marker>
-            </defs>
-            <g font-family="Segoe UI, Arial, sans-serif">
-              <!-- Column 1: 3 Legitimate Sources -->
-              <text x="16" y="20" fill="#94a3b8" font-size="11" font-weight="800">UK UNIVERSITY SELECTOR + 3 SOURCES</text>
-              <rect x="16" y="32" width="215" height="46" rx="10" fill="#131c33" stroke="#38bdf8" stroke-width="1.5"/>
-              <text x="28" y="52" fill="#f1f5f9" font-size="12.5" font-weight="700">1. Blackboard REST API</text>
-              <text x="28" y="68" fill="#94a3b8" font-size="10.5">HTTPS-only · 5s timeout · Token scrubbed</text>
-
-              <rect x="16" y="88" width="215" height="46" rx="10" fill="#131c33" stroke="#818cf8" stroke-width="1.5"/>
-              <text x="28" y="108" fill="#f1f5f9" font-size="12.5" font-weight="700">2. Local Course Export</text>
-              <text x="28" y="124" fill="#94a3b8" font-size="10.5">.html .md .py .zip .imscc (≤256KB safe)</text>
-
-              <rect x="16" y="144" width="215" height="46" rx="10" fill="#131c33" stroke="#34d399" stroke-width="1.5"/>
-              <text x="28" y="164" fill="#f1f5f9" font-size="12.5" font-weight="700">3. University Sandbox Mirror</text>
-              <text x="28" y="180" fill="#94a3b8" font-size="10.5">Sheffield · Manchester · Leeds + more</text>
-
-              <!-- Arrows to MCP -->
-              <path d="M231 55 L278 95" stroke="#818cf8" stroke-width="2" fill="none" marker-end="url(#arr)"/>
-              <path d="M231 111 L278 111" stroke="#818cf8" stroke-width="2" fill="none" marker-end="url(#arr)"/>
-              <path d="M231 167 L278 127" stroke="#818cf8" stroke-width="2" fill="none" marker-end="url(#arr)"/>
-
-              <!-- Column 2: MCP Server -->
-              <rect x="284" y="28" width="250" height="166" rx="12" fill="rgba(129,140,248,0.12)" stroke="#818cf8" stroke-width="2"/>
-              <text x="300" y="50" fill="#818cf8" font-size="11" font-weight="800">MCP JSON-RPC 2.0 (2024-11-05)</text>
-              <text x="300" y="68" fill="#f1f5f9" font-size="13.5" font-weight="800">vivaprep-blackboard-mcp</text>
-              <text x="300" y="92" fill="#cbd5e1" font-size="11" font-family="Consolas, monospace">• blackboard_list_courses</text>
-              <text x="300" y="112" fill="#cbd5e1" font-size="11" font-family="Consolas, monospace">• blackboard_fetch_assignment</text>
-              <text x="300" y="132" fill="#cbd5e1" font-size="11" font-family="Consolas, monospace">• blackboard_extract_viva_pack</text>
-              <text x="300" y="152" fill="#cbd5e1" font-size="11" font-family="Consolas, monospace">• blackboard_export_mcp_config</text>
-              <text x="300" y="178" fill="#34d399" font-size="10.5" font-weight="700">Stdio (Claude/Cursor/AGY) + In-Process</text>
-
-              <!-- Arrow to Quarantine -->
-              <path d="M534 111 L574 111" stroke="#34d399" stroke-width="2.2" fill="none" marker-end="url(#arrG)"/>
-
-              <!-- Column 3: Python Quarantine Gate -->
-              <rect x="580" y="34" width="166" height="154" rx="12" fill="rgba(251,113,133,0.12)" stroke="#fb7185" stroke-width="1.8"/>
-              <text x="594" y="56" fill="#fb7185" font-size="11" font-weight="800">PRE-STORAGE GATE</text>
-              <text x="594" y="75" fill="#f1f5f9" font-size="13" font-weight="800">Injection Quarantine</text>
-              <text x="594" y="98" fill="#cbd5e1" font-size="11">Scans untrusted notes</text>
-              <text x="594" y="114" fill="#cbd5e1" font-size="11">&amp; attachment comments</text>
-              <text x="594" y="130" fill="#cbd5e1" font-size="11">in Python regex before</text>
-              <text x="594" y="146" fill="#cbd5e1" font-size="11">SQLite persistence.</text>
-              <rect x="594" y="158" width="138" height="20" rx="5" fill="rgba(251,113,133,0.22)"/>
-              <text x="602" y="172" fill="#ffe4e6" font-size="10" font-weight="700">Logs blocked[] telemetry</text>
-
-              <!-- Arrow to SQLite -->
-              <path d="M746 111 L782 111" stroke="#34d399" stroke-width="2.2" fill="none" marker-end="url(#arrG)"/>
-
-              <!-- Column 4: Clean Viva Pack -->
-              <rect x="788" y="46" width="136" height="130" rx="12" fill="rgba(52,211,153,0.12)" stroke="#34d399" stroke-width="1.8"/>
-              <text x="802" y="68" fill="#34d399" font-size="11" font-weight="800">CLEAN VIVA PACK</text>
-              <text x="802" y="92" fill="#f1f5f9" font-size="12" font-weight="700">• Rubric Criteria</text>
-              <text x="802" y="112" fill="#f1f5f9" font-size="12" font-weight="700">• Lecture Notes</text>
-              <text x="802" y="132" fill="#f1f5f9" font-size="12" font-weight="700">• Student Work</text>
-              <text x="802" y="156" fill="#94a3b8" font-size="10.5">Synced to SQLite</text>
-            </g>
-          </svg>
-        </div>
-
         <div class="grid-4">
-          <div class="card" style="padding:11px 13px;">
-            <span class="pill indigo" style="align-self:flex-start;font-size:11px;">COM1001 · CS</span>
-            <strong style="font-size:13px;">Binary Search &amp; Inventory Lookup</strong>
-            <span style="font-size:11.5px;color:var(--text-muted);">Python submission + planted demo injection quarantined live</span>
+          <div class="step">
+            <span class="step-num">STEP 1</span>
+            <h3>Choose a university</h3>
+            <p style="font-size:13px;color:var(--text-soft);">Sheffield, Manchester, Leeds, Imperial, Bristol or Custom.</p>
           </div>
-          <div class="card" style="padding:11px 13px;">
-            <span class="pill sky" style="align-self:flex-start;font-size:11px;">COM2008 · CS</span>
-            <strong style="font-size:13px;">Shortest Path &amp; Priority Queue</strong>
-            <span style="font-size:11.5px;color:var(--text-muted);">Dijkstra/BFS complexity &amp; data-structure defense</span>
+          <div class="step">
+            <span class="step-num">STEP 2</span>
+            <h3>Import the sandbox</h3>
+            <p style="font-size:13px;color:var(--text-soft);">Extract the COM1001 assignment through four typed MCP tools.</p>
           </div>
-          <div class="card" style="padding:11px 13px;">
-            <span class="pill warn" style="align-self:flex-start;font-size:11px;">EEE118 · Eng</span>
-            <strong style="font-size:13px;">GPIO Interrupt &amp; Bitmask Controller</strong>
-            <span style="font-size:11.5px;color:var(--text-muted);">Bit-shifting, race safety &amp; overflow probes</span>
+          <div class="step">
+            <span class="step-num">STEP 3</span>
+            <h3>Quarantine injections</h3>
+            <p style="font-size:13px;color:var(--text-soft);">Instructions hidden in notes are blocked by Python before storage.</p>
           </div>
-          <div class="card" style="padding:11px 13px;">
-            <span class="pill emerald" style="align-self:flex-start;font-size:11px;">LAW204 · Law</span>
-            <strong style="font-size:13px;">AI Governance &amp; Integrity Brief</strong>
-            <span style="font-size:11.5px;color:var(--text-muted);">Essay defense: statutory precision &amp; counter-arguments</span>
+          <div class="step">
+            <span class="step-num">STEP 4</span>
+            <h3>Start the live viva</h3>
+            <p style="font-size:13px;color:var(--text-soft);">Rubric, lecture notes and student work sync to the viva.</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Sources</h3>
+            <p>Local course export (.html, .md, .py, .zip, .imscc) or an opt-in HTTPS Blackboard REST connection. The REST path needs authorised institutional access and is not shown on stage.</p>
+          </div>
+          <div class="card warn">
+            <h3>Be clear about the demo</h3>
+            <p>The Sheffield content is a labelled sandbox fixture. It is not a live Blackboard connection or a university endorsement.</p>
           </div>
         </div>
       </div>
       <div class="slide-foot">
-        <span>Interoperable: ships with ready-to-paste <span class="mono">mcp/mcp.json</span> for Claude Desktop, Cursor, and Antigravity</span>
-        <span>Zero credential persistence: live REST tokens stay in memory only</span>
+        <span>MCP JSON-RPC 2.0 · ready-to-paste <span class="mono">mcp/mcp.json</span> for Claude Desktop, Cursor and Antigravity</span>
+        <span>Live REST tokens stay in memory only</span>
       </div>
     </section>
 
-    <!-- SLIDE 5: LEVEL 2 & 3 GLASS-BOX MULTI-AGENT ARCHITECTURE -->
-    <section class="slide" data-slide="5" data-notes="2:40–3:30 (50s). Here is our Reply Level 2 and Level 3 Glass-Box Multi-Agent Architecture. Every student turn flows through four decoupled agents emitting real-time SSE telemetry with millisecond latencies: First, the Code and Rubric Analyst parses the submission AST and fetches rubric criteria. Second, the Viva Supervisor verifies claims against actual lines, scores rubric dimensions, switches pedagogical modes dynamically, and triggers HITL checkpoints. Third, the Examiner Persona streams the response in the active mode. Fourth, the Integrity and Guardrail Gate enforces programmatic Python guardrails — never trusting prompt instructions alone: a prompt-injection firewall, an anti-spoiler gate to check for rubric-key leakage, a PII redactor stripping student IDs and emails before cloud calls, and a hard 6-tool budget per turn. On 3 weak defenses, low authorship confidence (<35%), or repeated integrity flags, the viva atomically pauses in SQLite so a human lecturer can inspect the structured agent trace, inject custom guidance, and resume the exact live session.">
+    <!-- SLIDE 5: ARCHITECTURE -->
+    <section class="slide" data-slide="5" data-notes="2:40–3:30. Every student turn passes through four agents. The Analyst reads the submission and rubric. The Supervisor checks claims against actual lines and chooses the mode. The Examiner writes the question. The Integrity Gate runs Python checks: prompt-injection firewall, anti-spoiler check, PII redaction before any cloud call, and a six-tool budget per turn. If a student has three weak defences in a row, shows low authorship confidence, or triggers an integrity flag, the viva pauses for the lecturer, who can add guidance and resume the same session.">
       <div class="slide-head">
         <div>
-          <div class="eyebrow">04 · Reply Level 2 &amp; 3 Architecture</div>
-          <h2>Glass-Box Multi-Agent Harness, Code Guardrails &amp; Lecturer HITL</h2>
+          <div class="eyebrow">04 · How it works</div>
+          <h2>Four agents, Python guardrails, and a lecturer pause</h2>
         </div>
         <span class="slide-num-pill">05 / 07</span>
       </div>
       <div class="slide-body">
-        <div class="svg-wrap" style="padding:12px 14px;">
-          <svg viewBox="0 0 940 248" role="img" aria-label="4-agent glass-box architecture with programmatic Python guardrails and Lecturer HITL loop">
-            <defs>
-              <marker id="a5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M0,1 L8,5 L0,9 z" fill="#818cf8"/>
-              </marker>
-              <marker id="a5w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M0,1 L8,5 L0,9 z" fill="#fbbf24"/>
-              </marker>
-              <marker id="a5g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M0,1 L8,5 L0,9 z" fill="#34d399"/>
-              </marker>
-            </defs>
-            <g font-family="Segoe UI, Arial, sans-serif">
-              <!-- Guardrail outer frame -->
-              <rect x="10" y="10" width="920" height="148" rx="14" fill="rgba(129,140,248,0.06)" stroke="rgba(129,140,248,0.45)" stroke-dasharray="6 4" stroke-width="1.5"/>
-              <text x="24" y="29" fill="#818cf8" font-size="11" font-weight="800">PROGRAMMATIC PYTHON GUARDRAILS (ENFORCED IN CODE · MAX_TOOLS_PER_TURN = 6 · LOOPBACK SAME-ORIGIN)</text>
-
-              <!-- Agent 1 -->
-              <rect x="24" y="44" width="200" height="98" rx="10" fill="#131c33" stroke="#38bdf8" stroke-width="1.8"/>
-              <text x="36" y="64" fill="#38bdf8" font-size="10.5" font-weight="800">AGENT 1 · SSE STEP</text>
-              <text x="36" y="83" fill="#f1f5f9" font-size="13" font-weight="800">Code &amp; Rubric Analyst</text>
-              <text x="36" y="103" fill="#94a3b8" font-size="11">• AST / essay symbol extraction</text>
-              <text x="36" y="119" fill="#94a3b8" font-size="11">• Blackboard rubric grounding</text>
-              <text x="36" y="135" fill="#94a3b8" font-size="11">• Targets exact line numbers</text>
-
-              <path d="M224 93 L252 93" stroke="#818cf8" stroke-width="2" fill="none" marker-end="url(#a5)"/>
-
-              <!-- Agent 2 -->
-              <rect x="258" y="44" width="206" height="98" rx="10" fill="#131c33" stroke="#818cf8" stroke-width="1.8"/>
-              <text x="270" y="64" fill="#818cf8" font-size="10.5" font-weight="800">AGENT 2 · ORCHESTRATOR</text>
-              <text x="270" y="83" fill="#f1f5f9" font-size="13" font-weight="800">Viva Supervisor</text>
-              <text x="270" y="103" fill="#94a3b8" font-size="11">• Verifies claims vs submission</text>
-              <text x="270" y="119" fill="#94a3b8" font-size="11">• Scores rubric + confidence</text>
-              <text x="270" y="135" fill="#cbd5e1" font-size="11" font-weight="700">• Dynamic Mode Switch / HITL</text>
-
-              <path d="M464 93 L492 93" stroke="#818cf8" stroke-width="2" fill="none" marker-end="url(#a5)"/>
-
-              <!-- Agent 3 -->
-              <rect x="498" y="44" width="200" height="98" rx="10" fill="#131c33" stroke="#34d399" stroke-width="1.8"/>
-              <text x="510" y="64" fill="#34d399" font-size="10.5" font-weight="800">AGENT 3 · VOICE &amp; TEXT</text>
-              <text x="510" y="83" fill="#f1f5f9" font-size="13" font-weight="800">Examiner Persona</text>
-              <text x="510" y="103" fill="#94a3b8" font-size="11">• Streams tailored SSE turn</text>
-              <text x="510" y="119" fill="#94a3b8" font-size="11">• Ownership / Socratic /</text>
-              <text x="510" y="135" fill="#94a3b8" font-size="11">  Devil's Adv. / Scaffold</text>
-
-              <path d="M698 93 L726 93" stroke="#818cf8" stroke-width="2" fill="none" marker-end="url(#a5)"/>
-
-              <!-- Agent 4 -->
-              <rect x="732" y="44" width="184" height="98" rx="10" fill="#131c33" stroke="#fb7185" stroke-width="1.8"/>
-              <text x="744" y="64" fill="#fb7185" font-size="10.5" font-weight="800">AGENT 4 · HARD GATE</text>
-              <text x="744" y="83" fill="#f1f5f9" font-size="13" font-weight="800">Integrity &amp; Guardrail</text>
-              <text x="744" y="103" fill="#94a3b8" font-size="11">• Prompt injection firewall</text>
-              <text x="744" y="119" fill="#94a3b8" font-size="11">• Anti-spoiler rubric check</text>
-              <text x="744" y="135" fill="#94a3b8" font-size="11">• PII redaction pre-egress</text>
-
-              <!-- HITL Loop below -->
-              <path d="M360 142 L360 176" stroke="#fbbf24" stroke-width="2" fill="none" marker-end="url(#a5w)"/>
-              <rect x="112" y="182" width="716" height="56" rx="12" fill="rgba(251,191,36,0.12)" stroke="#fbbf24" stroke-width="1.8"/>
-              <text x="130" y="204" fill="#fbbf24" font-size="11.5" font-weight="800">LECTURER HITL CHECKPOINT (PAUSE → OVERRIDE → RESUME)</text>
-              <text x="130" y="224" fill="#f1f5f9" font-size="11.8">Triggers: 3-strike circular_impasse · authorship &lt; 35% · integrity_flag  →  Atomic SQLite version lock (409 on stale)  →  Validated Resume</text>
-              <path d="M598 182 L598 148" stroke="#34d399" stroke-width="2" fill="none" marker-end="url(#a5g)"/>
-            </g>
-          </svg>
-        </div>
-
         <div class="grid-4">
-          <div class="card" style="padding:10px 12px;">
-            <strong style="font-size:12.5px;color:var(--danger);">🛡️ Injection Firewall</strong>
-            <span style="font-size:11.5px;color:var(--text-muted);">Blocks rubric overrides &amp; jailbreaks in Python before LLM execution.</span>
+          <div class="card" style="border-top:3px solid var(--accent-3);">
+            <span class="mono" style="font-size:11px;color:var(--accent-3);font-weight:800;">1 · ANALYST</span>
+            <h3>Code &amp; rubric</h3>
+            <p>Reads the submission and rubric; finds exact lines.</p>
           </div>
-          <div class="card" style="padding:10px 12px;">
-            <strong style="font-size:12.5px;color:var(--accent);">🔒 Anti-Spoiler Gate</strong>
-            <span style="font-size:11.5px;color:var(--text-muted);">Validates both AI outputs and lecturer guidance so answer keys never leak.</span>
+          <div class="card" style="border-top:3px solid var(--accent);">
+            <span class="mono" style="font-size:11px;color:var(--accent);font-weight:800;">2 · SUPERVISOR</span>
+            <h3>Viva supervisor</h3>
+            <p>Checks claims against lines and chooses the mode.</p>
           </div>
-          <div class="card" style="padding:10px 12px;">
-            <strong style="font-size:12.5px;color:var(--accent-3);">🧹 PII Redactor</strong>
-            <span style="font-size:11.5px;color:var(--text-muted);">Strips student reg IDs (<span class="mono">u1234567</span>) &amp; emails before any cloud call.</span>
+          <div class="card" style="border-top:3px solid var(--accent-2);">
+            <span class="mono" style="font-size:11px;color:var(--accent-2);font-weight:800;">3 · EXAMINER</span>
+            <h3>Examiner persona</h3>
+            <p>Writes the next question in the chosen mode.</p>
           </div>
-          <div class="card" style="padding:10px 12px;">
-            <strong style="font-size:12.5px;color:var(--accent-2);">⚡ Resilient 3-Tier AI</strong>
-            <span style="font-size:11.5px;color:var(--text-muted);">Cloud API (OpenAI/Gemini/Claude) → Local CLI → Zero-key AST Engine.</span>
+          <div class="card" style="border-top:3px solid var(--danger);">
+            <span class="mono" style="font-size:11px;color:var(--danger);font-weight:800;">4 · GATE</span>
+            <h3>Integrity gate</h3>
+            <p>Runs the Python guardrails before anything is shown.</p>
           </div>
+        </div>
+        <div class="grid-4">
+          <div class="card" style="padding:10px 12px;"><strong style="font-size:13px;color:var(--danger);">Injection firewall</strong><span style="font-size:12.5px;color:var(--text-muted);">Blocks override attempts.</span></div>
+          <div class="card" style="padding:10px 12px;"><strong style="font-size:13px;color:var(--accent);">Anti-spoiler check</strong><span style="font-size:12.5px;color:var(--text-muted);">Keeps the answer key out of outputs.</span></div>
+          <div class="card" style="padding:10px 12px;"><strong style="font-size:13px;color:var(--accent-3);">PII redaction</strong><span style="font-size:12.5px;color:var(--text-muted);">Removes IDs and emails before cloud calls.</span></div>
+          <div class="card" style="padding:10px 12px;"><strong style="font-size:13px;color:var(--accent-2);">Six-tool budget</strong><span style="font-size:12.5px;color:var(--text-muted);">Hard cap of 6 tool calls per turn.</span></div>
+        </div>
+        <div class="card warn" style="padding:14px 16px;">
+          <h3>The lecturer pause</h3>
+          <p>The viva pauses for the lecturer after three weak defences in a row, authorship confidence below 35%, or an integrity flag. The lecturer reads the transcript, adds guidance, and resumes the same session.</p>
         </div>
       </div>
       <div class="slide-foot">
-        <span>Every turn persists ordered SSE events, tool latencies, and rubric mastery snapshots in SQLite</span>
-        <span>Hard budget cap: 6 tool calls / turn</span>
+        <span>AI engine: cloud API → local CLI → built-in structural engine (works with no key)</span>
+        <span>Every turn is stored in SQLite with its events</span>
       </div>
     </section>
 
-    <!-- SLIDE 6: INCLUSIVE ACCESS & RESPONSIBLE SAFEGUARDS -->
-    <section class="slide" data-slide="6" data-notes="3:30–4:15 (45s). Students can type, edit a voice transcript, or listen to a question. Browser speech support and network behaviour vary. Four themes, font controls and responsive layout support access. Finish & Generate Dossier opens the University Assessment & Authorship Report, showing an overall advisory judgement, rubric breakdown and quoted student evidence. Print Report or Download Markdown Dossier. Human Lecturer Retains Final Grading Authority: heuristic scores are not proof of authorship or misconduct. The learning loop compares one criterion before and after focused practice within this session; it is not proof of lasting learning. Keys typed into the engine switcher are held in memory only and are never shown back.">
+    <!-- SLIDE 6: INCLUSION & SAFEGUARDS -->
+    <section class="slide" data-slide="6" data-notes="3:30–4:15. Students can type, edit a voice transcript, or use speech where their browser supports it. There are four themes, font sizes and a 320px reflow. The viva starts gently. Lecturers keep the final decision: heuristic scores are not proof of authorship or misconduct. A learning change compares one criterion before and after practice in one session, which is not proof of lasting learning. Keys typed into the engine switcher stay in memory and are never displayed back.">
       <div class="slide-head">
         <div>
-          <div class="eyebrow">05 · Inclusion, Ethics &amp; Honest Risks</div>
-          <h2>Inclusive Access by Design &amp; Responsible Safeguards</h2>
+          <div class="eyebrow">05 · Inclusion &amp; honest limits</div>
+          <h2>Inclusive access, with humans in charge</h2>
         </div>
         <span class="slide-num-pill">06 / 07</span>
       </div>
       <div class="slide-body">
         <div class="grid-2">
           <div class="card emerald">
-            <span class="pill emerald" style="align-self:flex-start;">Everyday Access &amp; SWICS Inclusive Design</span>
-            <h3>Accessible to Every Student, Not Just Power Users</h3>
+            <span class="pill emerald">Access</span>
             <ul class="list">
-              <li><strong>Multimodal Oral + Text Viva:</strong> One-click <strong>🎙️ Speak Answer</strong> (Web Speech API) + <strong>🔊 Read Aloud</strong> synthesis — with instant keyboard fallback so nobody is excluded by hardware or noisy rooms.</li>
-              <li><strong>WCAG 2.2 AA &amp; Neurodivergent Support:</strong> 4 built-in themes — <strong>Studio Dark</strong>, <strong>Studio Light</strong>, <strong>High Contrast (AAA)</strong>, and <strong>Warm Dyslexia</strong> — plus <strong>Focus Mode</strong>, <strong>A-/A+</strong> font scaling, and 320px mobile reflow.</li>
-              <li><strong>Zero External Asset Trackers:</strong> Self-contained frontend &amp; local structural fallback engine keep practice accessible even on unstable campus Wi-Fi.</li>
-              <li><strong>Low-Anxiety Framing:</strong> Starts in <em>Ownership Warm-Up</em> and de-escalates to <em>Supportive Scaffold</em> instead of adversarial interrogation.</li>
+              <li>Answer by typing, or by speaking where the browser supports it. Edit the transcript before sending.</li>
+              <li>Four themes, including high contrast and a warm dyslexia-friendly theme. A-/A+ font size.</li>
+              <li>Reflows to 320px. Starts gently in Warm-Up, never an interrogation.</li>
             </ul>
           </div>
-
-          <div class="card">
-            <span class="pill danger" style="align-self:flex-start;">Responsible AI &amp; Honest Risk Register</span>
-            <h3>Advisory Only — Human Lecturer Retains Final Grading Authority</h3>
+          <div class="card danger">
+            <span class="pill danger">Honest limits</span>
             <ul class="list">
-              <li><strong>Advisory Authorship Dossier:</strong> An executive <strong>University Assessment &amp; Authorship Report</strong> pairs rubric judgements with quoted student evidence, strengths and gaps. <strong>Print Report</strong> or <strong>Download Markdown Dossier</strong> in one click.</li>
-              <li><strong>Privacy-First Egress:</strong> Programmatic <strong>PII redaction</strong> removes student IDs &amp; university emails before optional cloud API calls; SQLite stays local.</li>
-              <li><strong>Memory-Only BYOK:</strong> A key entered in the live engine switcher is held in session memory only; it is never written to disk, logs, SQLite, responses or localStorage.</li>
+              <li><strong>Advisory only.</strong> Scores are not proof of authorship or misconduct.</li>
+              <li><strong>Learning change</strong> is one session's before and after, not lasting learning.</li>
+              <li><strong>Keys</strong> typed into the engine switcher stay in memory only.</li>
             </ul>
-            <table class="metrics" style="margin-top:6px;">
-              <thead>
-                <tr>
-                  <th>Honest Risk</th>
-                  <th>Concrete Mitigation</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>False-positive anxiety</strong></td>
-                  <td>Advisory framing + Supportive Scaffold + mandatory lecturer review before any academic action.</td>
-                </tr>
-                <tr>
-                  <td><strong>Speech-accent equity</strong></td>
-                  <td>Voice transcript is editable before sending; text input is first-class; accent never scored.</td>
-                </tr>
-                <tr>
-                  <td><strong>Rubric drift</strong></td>
-                  <td>Rubrics pulled from Blackboard MCP + deterministic Python anti-spoiler &amp; HITL audit log.</td>
-                </tr>
-                <tr>
-                  <td><strong>Over-reading a learning delta</strong></td>
-                  <td>Shown as Before → After (+X pp) for one session's heuristic scores, labelled as not lasting learning. Nothing is scored until the student submits an answer.</td>
-                </tr>
-                <tr>
-                  <td><strong>Synthetic data mixed with real</strong></td>
-                  <td>Synthetic baseline only with fewer than 3 real vivas; labelled separately, never in real counts.</td>
-                </tr>
-              </tbody>
-            </table>
           </div>
         </div>
+        <table class="metrics">
+          <thead>
+            <tr><th>Risk</th><th>What we do</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>False-positive anxiety</strong></td><td>Advisory framing, and lecturer review before any academic action.</td></tr>
+            <tr><td><strong>Accent or speech equity</strong></td><td>Text is always available, and accent is never scored.</td></tr>
+            <tr><td><strong>Over-reading a score</strong></td><td>Labelled as a session heuristic. Nothing is scored until a student answers.</td></tr>
+          </tbody>
+        </table>
       </div>
       <div class="slide-foot">
-        <span>Addresses Jisc Digital Experience Insights access friction while preserving academic fairness</span>
-        <span>Zero innerHTML on untrusted data · Keyboard-navigable · Live ARIA announcements</span>
+        <span>Designed to WCAG 2.2 AA. Verify with a manual audit before claiming conformance.</span>
+        <span>Keyboard-navigable · live ARIA announcements</span>
       </div>
     </section>
 
-    <!-- SLIDE 7: LIVE 3-MINUTE DEMO FLOW & MEASURABLE IMPACT -->
-    <section class="slide" data-slide="7" data-notes="4:15–5:00 (45s). This final slide is a cue card for the separate three-minute live demo, not extra time inside it. Show the university dropdown, quarantine, actual engine status, adaptive questioning and lecturer override. Then show the learning loop: the weakest criterion below 70 opens a micro-study card built from the exact lecture notes and this student's own submission lines; a focused answer updates the score, shown as Before → After in percentage points for this session only. Show the dossier's quoted evidence, the class re-teaching heatmap (real cohort; synthetic baseline labelled separately) and the eight isolated evals with their actual result. Rehearsal checks do not establish learning gains, fairness or university-scale performance. Pilot measures are proposed, not achieved. Download the report before using Reset Demo to prepare the next visit.">
+    <!-- SLIDE 7: LECTURER OUTPUT & DEMO -->
+    <section class="slide" data-slide="7" data-notes="4:15–5:00. This is the cue card for the three-minute live demo. Lecturers get three things: a Lecturer Review report per student, a list of students needing review, and a recommended next-lecture focus from the cohort view. Run the eight-case suite live and report the actual result. Those eight checks are deterministic rehearsal checks, not classroom results. Pilot measures are proposed, not achieved.">
       <div class="slide-head">
         <div>
-          <div class="eyebrow">06 · Live Proof &amp; Evaluation</div>
-          <h2>3-Minute Live Demo Flow &amp; Pilot Measures</h2>
+          <div class="eyebrow">06 · What lecturers see</div>
+          <h2>Lecturer Review, students needing review, next-lecture focus</h2>
         </div>
         <span class="slide-num-pill">07 / 07</span>
       </div>
       <div class="slide-body">
-        <div>
-          <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent-2);margin-bottom:8px;">
-            Live 3-Minute Demo · Reset Demo between judge visits
+        <div class="grid-3">
+          <div class="card accent">
+            <h3>Lecturer Review</h3>
+            <p>An advisory report per student: rubric judgements, quoted evidence, strengths and gaps. Print or download in one click.</p>
           </div>
-          <div class="timeline">
-            <div class="beat">
-              <span class="beat-time">0:00 – 0:25</span>
-              <span class="beat-title">1. Blackboard MCP Sync</span>
-              <span class="beat-desc">Choose Sheffield; extract <span class="mono">COM1001</span> sandbox; show quarantine; Start Live Viva.</span>
-            </div>
-            <div class="beat">
-              <span class="beat-time">0:25 – 0:45</span>
-              <span class="beat-title">2. Grounded Question &amp; Devil's Advocate</span>
-              <span class="beat-desc">Show the actual engine status and line-cited question; a strong defence escalates to Devil's Advocate.</span>
-            </div>
-            <div class="beat">
-              <span class="beat-time">0:45 – 1:15</span>
-              <span class="beat-title">3. Guardrail &amp; HITL Pause</span>
-              <span class="beat-desc">Block an injection; three weak answers pause the viva. Lecturer adds a cue and resumes the same session.</span>
-            </div>
-            <div class="beat">
-              <span class="beat-time">1:15 – 2:15</span>
-              <span class="beat-title">4. Learning Loop</span>
-              <span class="beat-desc">Finish the viva. Re-Defend Weakest Criterion (below 70) opens a micro-study card: exact lecture note, your submission lines. Type and submit one answer; see Before → After (+X pp) with quotes.</span>
-            </div>
-            <div class="beat">
-              <span class="beat-time">2:15 – 3:00</span>
-              <span class="beat-title">5. Dossier, Heatmap &amp; Evals</span>
-              <span class="beat-desc">Re-generate the dossier with its learning delta and quotes; download; open Lecturer HITL → Cohort Analytics; run the <strong>8-case evals</strong> and show the result; then <strong>Reset Demo</strong>.</span>
-            </div>
+          <div class="card warn">
+            <h3>Students needing review</h3>
+            <p>Criteria scoring below 70, with the exact submission lines and lecture notes behind each one.</p>
+          </div>
+          <div class="card emerald">
+            <h3>Next-lecture focus</h3>
+            <p>The cohort view ranks the criteria the class struggled with most, so re-teaching targets them.</p>
           </div>
         </div>
-
-        <div class="grid-2">
-          <div class="card emerald">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <h3 style="margin:0;">Eval Harness Metrics</h3>
-              <span class="pill emerald" style="font-size:11px;">RUN LIVE</span>
-            </div>
-            <table class="metrics">
-              <tbody>
-                <tr>
-                  <td><strong>Automated Eval Suite</strong></td>
-                  <td>8 cases in an isolated temp SQLite DB. Show the actual result of the run on the day.</td>
-                </tr>
-                <tr>
-                  <td><strong>Security &amp; MCP Checks</strong></td>
-                  <td>Injection firewall, anti-spoiler, Blackboard quarantine</td>
-                </tr>
-                <tr>
-                  <td><strong>AST &amp; Mode Switching</strong></td>
-                  <td>Deterministic escalation &amp; supportive de-escalation</td>
-                </tr>
-                <tr>
-                  <td><strong>HITL &amp; Persistence</strong></td>
-                  <td>Atomic resume (409 conflict guard) + DB reload continuity</td>
-                </tr>
-              </tbody>
-            </table>
+        <div>
+          <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent-2);margin-bottom:6px;">
+            Three-minute live demo
           </div>
-
-          <div class="card accent">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <h3 style="margin:0;">Target University Deployment KPIs</h3>
-              <span class="pill indigo" style="font-size:11px;">PILOT TARGETS</span>
+          <div class="grid-4" style="grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;">
+            <div class="beat">
+              <span class="beat-time">0:00–0:25</span>
+              <span class="beat-title">Sync Sheffield sandbox</span>
+              <span class="beat-desc">Extract COM1001; show quarantine; start viva.</span>
             </div>
-            <table class="metrics">
-              <tbody>
-                <tr>
-                  <td><strong>Lecturer Hours Saved</strong></td>
-                  <td>Measure total review time against manual-viva baseline</td>
-                </tr>
-                <tr>
-                  <td><strong>Time-to-Feedback</strong></td>
-                  <td>Measure response and report turnaround during a pilot</td>
-                </tr>
-                <tr>
-                  <td><strong>Student Readiness</strong></td>
-                  <td>Measure self-reported readiness before and after practice</td>
-                </tr>
-                <tr>
-                  <td><strong>Accessibility Equity</strong></td>
-                  <td>Measure completion by input mode and lecturer agreement</td>
-                </tr>
-                <tr>
-                  <td><strong>Re-teaching Focus</strong></td>
-                  <td>Measure whether next-lecture focus on heatmap criteria changes later cohort scores</td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="beat">
+              <span class="beat-time">0:25–0:45</span>
+              <span class="beat-title">Grounded question</span>
+              <span class="beat-desc">Line-cited question; strong answer escalates.</span>
+            </div>
+            <div class="beat">
+              <span class="beat-time">0:45–1:15</span>
+              <span class="beat-title">Guardrail and pause</span>
+              <span class="beat-desc">Block an injection; lecturer adds a cue and resumes.</span>
+            </div>
+            <div class="beat">
+              <span class="beat-time">1:15–2:15</span>
+              <span class="beat-title">Learning loop</span>
+              <span class="beat-desc">Study card; student answers; Before → After, session only.</span>
+            </div>
+            <div class="beat">
+              <span class="beat-time">2:15–3:00</span>
+              <span class="beat-title">Report and focus</span>
+              <span class="beat-desc">Dossier, cohort focus, 8 evals, Reset Demo.</span>
+            </div>
           </div>
         </div>
       </div>
       <div class="slide-foot">
-        <span>Honesty pledge: Rehearsal eval results are strictly separated from unmeasured real-student pilot KPIs</span>
-        <span>Ready for Live Demo → .\run.ps1 · 127.0.0.1:8005</span>
+        <span>The eight evals are deterministic rehearsal checks, run live on the day. They are not classroom results.</span>
+        <span>Pilot KPIs (review time, feedback turnaround, readiness) are proposed, not achieved.</span>
       </div>
     </section>
 

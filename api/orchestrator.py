@@ -28,6 +28,7 @@ from api.teaching import (
     WEAK_THRESHOLD,
     build_micro_study_card,
     criterion_key,
+    select_probe,
     weakest_criterion,
 )
 
@@ -59,21 +60,7 @@ class EventRecorder:
             self.add("token", {"delta": piece})
 
 
-def _select_probe(analysis: dict[str, Any], turn_index: int) -> dict[str, Any]:
-    probes = analysis.get("probes") or []
-    if not probes:
-        return {
-            "id": "default",
-            "kind": "block",
-            "symbol": "submission",
-            "line_start": 1,
-            "line_end": 1,
-            "snippet": "",
-            "question_focus": "walk through your approach",
-            "edge_case_challenge": "What edge case could break this?",
-            "symbols": [],
-        }
-    return probes[turn_index % len(probes)]
+_select_probe = select_probe  # kept under the historical name for existing call sites
 
 
 def _compute_overall(rubric_scores: dict[str, int]) -> int:
@@ -1105,6 +1092,7 @@ class VivaOrchestrator:
 
         dossier = {
             "learning_delta": learning,
+            "micro_study_card": viva.get("micro_study_card"),
             "verdict": verdict,
             "advisory_note": (
                 "Advisory Only — Human Lecturer Retains Final Grading Authority. "

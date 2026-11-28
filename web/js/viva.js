@@ -207,6 +207,9 @@ export function createVivaView(root, ctx) {
 
     if (viva.dossier || viva.summary_dossier || viva.assessment) {
       state.dossier = viva.dossier || viva.summary_dossier || viva.assessment;
+    } else if (viva.status && viva.status !== 'completed') {
+      // Reopened for practice (or still running): a previous report would be stale.
+      state.dossier = null;
     }
     if (viva.focus_lines) {
       const fl = extractFocusLines(viva);
@@ -543,6 +546,7 @@ export function createVivaView(root, ctx) {
     try {
       const res = await api.redefend(state.viva.id || state.viva.viva_id, {});
       syncFromVivaPayload(res);
+      state.dossier = null;
       state.practiceActive = true;
       state.editingSubmission = false;
       const fl = extractFocusLines(state.studyCard);
@@ -1250,21 +1254,35 @@ export function createVivaView(root, ctx) {
           h('div', { class: 'row row--between' },
             h('h4', null, g.criterion_name || g.criterion_id || 'Rubric criterion'),
             chip(`${toPoints(g.before)}% → ${toPoints(g.after)}% (${formatPp(g.delta)})`, tone)),
-          before.length ? evidenceFigures(before, 'Before') : h('p', { class: 'muted' }, 'No student evidence recorded before study.'),
-          after.length ? evidenceFigures(after, 'After') : h('p', { class: 'muted' }, 'No practice answer recorded yet. Answer the study question to see the after evidence.')
+          h('div', { class: 'evidence-compare' },
+            h('div', { class: 'evidence-col' },
+              before.length ? evidenceFigures(before, 'Before') : h('p', { class: 'muted' }, 'No student evidence recorded before study.')),
+            h('div', { class: 'evidence-col' },
+              after.length ? evidenceFigures(after, 'After') : h('p', { class: 'muted' }, 'No practice answer recorded yet. Answer the study question to see the after evidence.')))
         );
       })
     );
   }
 
-  function buildStudyLabCard(isPaused) {
+  function hasWeakScore() {
+    return Object.values(state.rubricScores || {}).some((v) => {
+      const n = Number(v);
+      return Number.isFinite(n) && toPoints(n) < 70;
+    });
+  }
+
+  // Reusable card renderer; `suffix` keeps IDs unique when rendered in the dossier too.
+  function buildStudyLabCard(isPaused, suffix = '') {
     const card = state.studyCard;
+    const weak = hasWeakScore();
     const body = [];
     if (!state.viva) {
       body.push(h('div', { class: 'empty-state' }, 'Start a viva to unlock a micro-study card for your weakest criterion.'));
     } else if (!card) {
       body.push(h('p', { class: 'muted', style: { margin: '0' } },
-        'Micro-study card unavailable: no criterion is below 70% yet, or there is not enough student evidence to choose one.'));
+        weak
+          ? 'A criterion below 70% was found. Press the button to begin focused practice; the study card appears once it is ready.'
+          : 'Micro-study card unavailable: no criterion is below 70% yet, or there is not enough student evidence to choose one.'));
     } else {
       const lines = extractFocusLines(card);
       const notes = Array.isArray(card.lecture_notes) ? card.lecture_notes : [];
@@ -1288,22 +1306,23 @@ export function createVivaView(root, ctx) {
     body.push(
       h('div', { class: 'row' },
         h('button', {
-          id: 'btn-redefend-weakest', type: 'button', class: 'btn btn--primary',
-          disabled: !state.viva || !card || state.busy || state.streamingActive || isPaused,
+          id: suffix ? `btn-redefend-weakest-${suffix}` : 'btn-redefend-weakest', type: 'button', class: 'btn btn--primary',
+          disabled: !state.viva || !(card || weak) || state.busy || state.streamingActive || isPaused,
           onClick: startPractice,
         }, 'Re-Defend Weakest Criterion'),
         state.practiceActive
           ? h('button', { type: 'button', class: 'btn btn--sm', onClick: () => root.querySelector('#viva-composer-input')?.focus() }, 'Go to answer box')
           : null
       ),
-      state.learningDelta.length
+      !suffix && state.learningDelta.length
         ? h('div', { class: 'stack', id: 'learning-delta' }, h('h3', { class: 'kpi-label' }, 'Learning delta'), buildGrowthList(state.learningDelta))
         : null
     );
-    return h('section', { id: 'study-lab', class: 'card stack study-lab', 'aria-labelledby': 'study-lab-title' },
+    const sid = suffix ? `-${suffix}` : '';
+    return h('section', { id: `study-lab${sid}`, class: 'card stack study-lab', 'aria-labelledby': `study-lab-title${sid}` },
       h('div', { class: 'card-header' },
         h('div', null,
-          h('h2', { id: 'study-lab-title', class: 'card-title' }, 'Micro-Study Lab'),
+          h(suffix ? 'h3' : 'h2', { id: `study-lab-title${sid}`, class: 'card-title' }, 'Micro-Study Lab'),
           h('p', { class: 'card-subtitle' }, 'Teach, learn, assess: study the exact notes, then re-defend in your own words')),
         card ? chip(`${card.criterion_name || card.criterion_id || 'Weakest criterion'} · ${toPoints(card.before_score)}%`, 'amber') : null),
       body
@@ -1358,6 +1377,7 @@ export function createVivaView(root, ctx) {
             h('h3', { class: 'card-title' }, 'Learning delta & student evidence'),
             buildGrowthList(d.learning_delta || state.learningDelta))
         : null,
+      buildStudyLabCard(Boolean(state.viva && state.viva.status === 'paused'), 'dossier'),
       h('div', { class: 'row dossier-actions' },
         h('button', { id: 'btn-print-dossier', type: 'button', class: 'btn', onClick: () => window.print() }, 'Print Report'),
         h('button', { id: 'btn-download-dossier', type: 'button', class: 'btn btn--primary', onClick: downloadDossierMarkdown }, 'Download Markdown Dossier')

@@ -24,6 +24,7 @@ OUT = ROOT / "tests" / "artifacts" / "regression"
 SUITES = [
     ("static+stdio-mcp", [sys.executable, "-m", "unittest", "tests.test_mcp_and_static", "-v"]),
     ("api-contracts", [sys.executable, "-m", "unittest", "tests.test_api_contracts", "-v"]),
+    ("cloud-provider-mocks", [sys.executable, "-m", "unittest", "tests.test_cloud_provider_mocks", "-v"]),
     ("e2e-demo", [sys.executable, str(ROOT / "tests" / "e2e" / "demo_e2e.py")]),
 ]
 TIMEOUT_S = 900

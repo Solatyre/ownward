@@ -13,6 +13,11 @@ export function createLecturerView(root, ctx) {
     errorMsg: '',
     infoMsg: '',
 
+    // <details> open state survives re-renders
+    techOpen: false,
+    authorOpen: false,
+    rubricOpen: false,
+
     // New assignment authoring form
     authorCourseCode: 'COM3012',
     authorTitle: 'Distributed Consensus & Raft Log Replication',
@@ -38,7 +43,7 @@ export function createLecturerView(root, ctx) {
     try {
       state.analytics = await api.lecturerAnalytics(state.syntheticEnabled);
     } catch (err) {
-      state.analyticsError = `Cohort analytics unavailable: ${err.message}`;
+      state.analyticsError = `Class heatmap unavailable: ${err.message}`;
     } finally {
       state.analyticsLoading = false;
       render();
@@ -46,33 +51,346 @@ export function createLecturerView(root, ctx) {
     }
   }
 
-  function criteriaBars(criteria) {
+  function toPct(v) {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return 0;
+    return clampPct(n <= 1 && n > 0 ? n * 100 : n);
+  }
+
+  function scoreTone(pct) {
+    if (pct < 45) return 'rose';
+    if (pct < 70) return 'amber';
+    return 'emerald';
+  }
+
+  function confidenceBand(pct) {
+    if (pct < 45) return 'Low';
+    if (pct < 70) return 'Moderate';
+    return 'High';
+  }
+
+  const REASON_META = {
+    circular_impasse: {
+      badge: 'Stuck after 3 tries',
+      title: 'Student stuck after 3 tries',
+      explanation:
+        'The student struggled to explain their own code three times in a row. A quick human hint can get them unstuck.',
+      recommended: 'Send a short guided hint & resume',
+      tone: 'amber',
+    },
+    low_authorship_confidence: {
+      badge: 'Ownership check',
+      title: 'Needs ownership check',
+      explanation: 'Low confidence that the student can explain the submitted lines on their own.',
+      recommended: 'Send a short guided hint & resume',
+      tone: 'amber',
+    },
+    low_confidence: {
+      badge: 'Ownership check',
+      title: 'Needs ownership check',
+      explanation: 'Low confidence that the student can explain the submitted lines on their own.',
+      recommended: 'Send a short guided hint & resume',
+      tone: 'amber',
+    },
+    authorship_doubt: {
+      badge: 'Ownership check',
+      title: 'Needs ownership check',
+      explanation: 'Low confidence that the student can explain the submitted lines on their own.',
+      recommended: 'Send a short guided hint & resume',
+      tone: 'amber',
+    },
+    integrity_flag: {
+      badge: 'Integrity check',
+      title: 'Integrity check requested',
+      explanation: 'A prompt-injection or rubric-override attempt was blocked during the viva.',
+      recommended: 'Review flagged message & decide',
+      tone: 'rose',
+    },
+    prompt_injection: {
+      badge: 'Integrity check',
+      title: 'Integrity check requested',
+      explanation: 'A prompt-injection or rubric-override attempt was blocked during the viva.',
+      recommended: 'Review flagged message & decide',
+      tone: 'rose',
+    },
+    injection_strikes: {
+      badge: 'Integrity check',
+      title: 'Integrity check requested',
+      explanation: 'A prompt-injection or rubric-override attempt was blocked during the viva.',
+      recommended: 'Review flagged message & decide',
+      tone: 'rose',
+    },
+    weak_streak: {
+      badge: 'Stuck after 3 tries',
+      title: 'Student stuck after 3 tries',
+      explanation:
+        'The student struggled to explain their own code three times in a row. A quick human hint can get them unstuck.',
+      recommended: 'Send a short guided hint & resume',
+      tone: 'amber',
+    },
+  };
+
+  const CUES = [
+    {
+      id: 'cue-trace-empty',
+      icon: '💡',
+      label: 'Ask to trace an empty input',
+      text: 'Ask the student to walk step-by-step through what happens when the input list is empty, without revealing the answer.',
+    },
+    {
+      id: 'cue-step-by-step',
+      icon: '🪜',
+      label: 'Guide step-by-step on highlighted line',
+      text: 'Guide the student line-by-line through the highlighted loop or condition using a tiny 3-item example.',
+    },
+    {
+      id: 'cue-time-complexity',
+      icon: '⏱️',
+      label: 'Probe time complexity & trade-off',
+      text: 'Ask the student to explain the time complexity of their solution and whether any repeated work could be avoided.',
+    },
+  ];
+
+  function humanise(code) {
+    return String(code || '').replace(/_/g, ' ').trim();
+  }
+
+  function getReasonMeta(code) {
+    const key = String(code || 'circular_impasse');
+    if (REASON_META[key]) return REASON_META[key];
+    const clean = humanise(key);
+    return {
+      badge: 'Needs support',
+      title: 'Needs lecturer check',
+      explanation: clean
+        ? `The viva paused for a quick human check (${clean}).`
+        : 'The viva paused for a quick human check before continuing.',
+      recommended: 'Send a short guided hint & resume',
+      tone: 'amber',
+    };
+  }
+
+  function plainReason(code) {
+    return getReasonMeta(code).badge;
+  }
+
+  function authorshipConfidence(rev) {
+    const raw = rev.confidence_at_pause;
+    if (raw === undefined || raw === null || raw === '' || !Number.isFinite(Number(raw))) {
+      return { valueText: 'Not enough data yet', tone: 'muted', pct: null };
+    }
+    const pct = toPct(raw);
+    return {
+      valueText: `${pct}% · ${confidenceBand(pct)}`,
+      tone: scoreTone(pct),
+      pct,
+    };
+  }
+
+  // Individual evidence only: this student's own rubric scores. Never class-wide data.
+  function weakestAreaInfo(rev) {
+    const rawScores = rev.rubric_scores && typeof rev.rubric_scores === 'object' ? Object.entries(rev.rubric_scores) : [];
+    const valid = [];
+    for (const [k, v] of rawScores) {
+      const num = v && typeof v === 'object' ? Number(v.score ?? v.value) : Number(v);
+      if (v !== null && v !== '' && Number.isFinite(num)) {
+        valid.push([String(k), num]);
+      }
+    }
+    if (!valid.length) {
+      return { label: 'Awaiting scored turn', pct: null, tone: 'muted' };
+    }
+    valid.sort((a, b) => a[1] - b[1]);
+    const [key, rawScore] = valid[0];
+    const pct = toPct(rawScore);
+    const rubric = rev.assignment && Array.isArray(rev.assignment.rubric) ? rev.assignment.rubric : [];
+    const match = rubric.find((c, idx) => {
+      if (!c) return false;
+      const cid = String(c.id || c.name || `crit_${idx + 1}`);
+      return cid === key || String(c.id || '') === key || String(c.name || '') === key;
+    });
+    let name = match && typeof match.name === 'string' ? match.name.trim() : '';
+    if (!name) {
+      if (/^(crit|criterion|c|r)?[\s_-]*\d+$/i.test(key) || /^[0-9a-f-]{16,}$/i.test(key)) {
+        name = 'Lowest rubric area';
+      } else {
+        name = humanise(key);
+      }
+    }
+    return {
+      label: `${name} (${pct}%)`,
+      pct,
+      tone: scoreTone(pct),
+    };
+  }
+
+  function recommendedStep(rev, conf, meta) {
+    if (rev.status && rev.status !== 'pending') {
+      return { text: 'Completed — no action needed', tone: 'emerald' };
+    }
+    if (meta.tone === 'rose') {
+      return { text: meta.recommended, tone: 'rose' };
+    }
+    if (conf.pct !== null && conf.pct >= 75) {
+      return { text: 'Approve & finalize', tone: 'emerald' };
+    }
+    return { text: meta.recommended || 'Send a short guided hint & resume', tone: 'indigo' };
+  }
+
+  function buildSummaryCardForReview(rev) {
+    const meta = getReasonMeta(rev.reason_code);
+    const conf = authorshipConfidence(rev);
+    const weakest = weakestAreaInfo(rev);
+    const rec = recommendedStep(rev, conf, meta);
+    const isPending = rev.status === 'pending' || !rev.status;
+    const cardTone = isPending ? meta.tone : 'emerald';
+
+    return h(
+      'section',
+      {
+        class: `lec-pause-card lec-pause-card--${cardTone}`,
+        'aria-labelledby': 'lec-pause-title',
+      },
+      h(
+        'div',
+        { class: 'lec-pause-head' },
+        h('h3', { id: 'lec-pause-title', class: 'lec-pause-title' }, isPending ? meta.title : 'Review completed'),
+        h(
+          'p',
+          { class: 'lec-pause-explain' },
+          isPending
+            ? meta.explanation
+            : 'This paused viva has already been reviewed and resolved.'
+        )
+      ),
+      h(
+        'div',
+        { class: 'lec-stat-grid' },
+        // Tile 1: Authorship Confidence + color bar
+        h(
+          'div',
+          { class: `lec-stat-tile lec-stat-tile--${conf.tone}` },
+          h('span', { class: 'lec-stat-label' }, 'Authorship Confidence'),
+          h('strong', { class: 'lec-stat-value' }, conf.valueText),
+          conf.pct !== null
+            ? h(
+                'div',
+                {
+                  class: 'progress-track lec-stat-track',
+                  role: 'progressbar',
+                  'aria-label': 'Authorship confidence',
+                  'aria-valuenow': String(conf.pct),
+                  'aria-valuemin': '0',
+                  'aria-valuemax': '100',
+                },
+                h('div', {
+                  class: `lec-stat-fill lec-stat-fill--${conf.tone}`,
+                  style: { width: `${conf.pct}%` },
+                })
+              )
+            : null
+        ),
+        // Tile 2: Weakest Area
+        h(
+          'div',
+          { class: `lec-stat-tile lec-stat-tile--${weakest.tone}` },
+          h('span', { class: 'lec-stat-label' }, 'Weakest Area'),
+          h('strong', { class: 'lec-stat-value' }, weakest.label)
+        ),
+        // Tile 3: Recommended Step
+        h(
+          'div',
+          { class: `lec-stat-tile lec-stat-tile--${rec.tone}` },
+          h('span', { class: 'lec-stat-label' }, 'Recommended Step'),
+          h('strong', { class: 'lec-stat-value' }, rec.text)
+        )
+      )
+    );
+  }
+
+  function buildCoachingCues(isPending) {
     return h(
       'div',
-      { class: 'stack analytics-bars', style: { gap: '10px' } },
-      criteria.map((c) => {
-        const pct = clampPct(c.average_score <= 1 && c.average_score > 0 ? c.average_score * 100 : c.average_score);
-        const name = c.criterion_name || c.criterion_id || 'Criterion';
+      { class: 'stack', style: { gap: '7px' }, role: 'group', 'aria-labelledby': 'lec-cues-label' },
+      h('p', { id: 'lec-cues-label', class: 'field-label', style: { margin: '0' } }, 'One-click coaching cues'),
+      h(
+        'div',
+        { class: 'lec-cues' },
+        CUES.map((cue) => {
+          const isActive = state.guidanceText.trim() === cue.text.trim();
+          return h(
+            'button',
+            {
+              id: cue.id,
+              type: 'button',
+              class: `btn btn--sm lec-cue ${isActive ? 'lec-cue--active' : ''}`,
+              disabled: !isPending || state.busy,
+              'aria-label': cue.label,
+              'aria-pressed': isActive ? 'true' : 'false',
+              onClick: () => {
+                state.guidanceText = cue.text;
+                const input = document.getElementById('hitl-guidance-input');
+                if (input) {
+                  input.value = cue.text;
+                  input.focus();
+                }
+                // Update pressed state across cue chips without disturbing textarea focus
+                for (const c of CUES) {
+                  const btn = document.getElementById(c.id);
+                  if (!btn) continue;
+                  const active = c.id === cue.id;
+                  btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+                  btn.classList.toggle('lec-cue--active', active);
+                }
+                announce(`Coaching cue selected: ${cue.label}. Ready to edit or resume.`);
+              },
+            },
+            h('span', { class: 'lec-cue-icon', 'aria-hidden': 'true' }, cue.icon),
+            h('span', null, cue.label)
+          );
+        })
+      )
+    );
+  }
+
+  function criteriaBars(criteria) {
+    const sorted = [...criteria].sort((a, b) => toPct(a.average_score) - toPct(b.average_score));
+    return h(
+      'ul',
+      { class: 'lec-bars', 'aria-label': 'Class topic mastery indicators, lowest first' },
+      sorted.map((c) => {
+        const pct = toPct(c.average_score);
+        const tone = scoreTone(pct);
+        const name = c.criterion_name || c.criterion_id || 'Topic';
+        const n = Number(c.student_count) || 0;
         return h(
-          'div',
-          { class: 'rubric-item' },
+          'li',
+          { class: 'lec-bar' },
           h(
             'div',
-            { class: 'rubric-meta' },
-            h('span', { class: 'rubric-name' }, name),
-            h('span', { class: 'rubric-score' }, `${pct}% avg · ${Number(c.student_count) || 0} student${Number(c.student_count) === 1 ? '' : 's'}`)
+            { class: 'lec-bar-head' },
+            h('span', { class: 'lec-bar-name' }, name),
+            h(
+              'span',
+              { class: 'lec-bar-val' },
+              `${pct}%`,
+              h('span', { class: 'muted' }, ` · ${n} student${n === 1 ? '' : 's'}`)
+            )
           ),
           h(
             'div',
             {
-              class: 'progress-track',
+              class: 'progress-track lec-track',
               role: 'progressbar',
-              'aria-label': `${name} cohort average`,
+              'aria-label': `${name} class indicator`,
               'aria-valuenow': String(pct),
               'aria-valuemin': '0',
               'aria-valuemax': '100',
             },
-            h('div', { class: `progress-fill ${pct < 70 ? 'progress-fill--warn' : ''}`, style: { width: `${pct}%` } })
+            h('div', {
+              class: `lec-stat-fill lec-stat-fill--${tone}`,
+              style: { width: `${pct}%` },
+            })
           )
         );
       })
@@ -82,61 +400,57 @@ export function createLecturerView(root, ctx) {
   function analyticsBody(a, label) {
     const criteria = Array.isArray(a.criteria) ? a.criteria : [];
     const struggling = Array.isArray(a.top_struggling_criteria) ? a.top_struggling_criteria : [];
-    const reasons = Array.isArray(a.hitl_pause_reasons) ? a.hitl_pause_reasons : [];
+    const cohort = Number(a.cohort_size) || 0;
+    const needsHelp = state.reviews.filter((r) => r.status === 'pending' || !r.status).length;
+    const topName = struggling.length
+      ? typeof struggling[0] === 'string'
+        ? struggling[0]
+        : struggling[0].criterion_name || struggling[0].criterion_id || ''
+      : '';
+    const focusText = topName
+      ? `Revisit ${topName} using a 3-minute worked example in your next lecture.`
+      : a.recommended_focus
+      ? String(a.recommended_focus)
+      : '';
+
     return h(
       'div',
-      { class: 'stack' },
-      label ? h('p', { class: 'chip chip--sky', style: { alignSelf: 'flex-start' } }, label) : null,
+      { class: 'stack', style: { gap: '12px' } },
+      label ? h('p', { class: 'chip chip--sky', style: { alignSelf: 'flex-start', margin: '0' } }, label) : null,
       h(
         'div',
-        { class: 'row' },
-        chip(`Cohort size: ${Number(a.cohort_size) || 0}`, 'indigo'),
-        chip(`Guardrail blocks: ${Number(a.guardrail_blocks) || 0}`, Number(a.guardrail_blocks) > 0 ? 'rose' : '')
-      ),
-      criteria.length
-        ? criteriaBars(criteria)
-        : h('p', { class: 'muted', style: { margin: '0' } }, 'No scored criteria yet. Complete a viva to populate the cohort view.'),
-      h(
-        'div',
-        { class: 'split-grid' },
+        { class: 'lec-reteach-box' },
+        h('span', { class: 'lec-reteach-eyebrow' }, 'What to re-teach next lecture'),
+        focusText
+          ? h('p', { class: 'lec-focus' }, focusText)
+          : h(
+              'p',
+              { class: 'muted', style: { margin: '0', fontSize: '0.86rem' } },
+              'Re-teaching recommendations appear once students complete a viva.'
+            ),
         h(
-          'section',
-          { class: 'kpi-card' },
-          h('h3', { class: 'kpi-label' }, 'Top struggling criteria'),
-          struggling.length
-            ? h(
-                'ul',
-                { class: 'dossier-list' },
-                struggling.map((s) =>
-                  h('li', null, typeof s === 'string' ? s : `${s.criterion_name || s.criterion_id || 'Criterion'}${s.average_score !== undefined ? ` (${clampPct(s.average_score)}%)` : ''}`)
-                )
-              )
-            : h('p', { class: 'muted', style: { margin: '0' } }, 'None identified.')
-        ),
-        h(
-          'section',
-          { class: 'kpi-card' },
-          h('h3', { class: 'kpi-label' }, 'HITL pause reasons'),
-          reasons.length
-            ? h(
-                'ul',
-                { class: 'dossier-list' },
-                reasons.map((r) => h('li', null, `${String(r.reason || 'unspecified').replace(/_/g, ' ')}: ${Number(r.count) || 0}`))
-              )
-            : h('p', { class: 'muted', style: { margin: '0' } }, 'No pauses recorded.')
+          'div',
+          { class: 'row', style: { marginTop: '4px' } },
+          chip(`${cohort} student${cohort === 1 ? '' : 's'} tracked`, 'indigo'),
+          chip(`${needsHelp} waiting now`, needsHelp > 0 ? 'amber' : 'emerald')
         )
       ),
-      a.recommended_focus
+      criteria.length
         ? h(
             'div',
-            { class: 'banner banner--indigo' },
-            h('div', null, h('p', { class: 'banner-title' }, 'Recommended focus for the next lecture'), h('p', { class: 'banner-body' }, String(a.recommended_focus)))
+            { class: 'stack', style: { gap: '8px' } },
+            h('h3', { class: 'field-label', style: { margin: '0' } }, 'Lowest-scoring topics first'),
+            criteriaBars(criteria)
           )
-        : null
+        : h(
+            'p',
+            { class: 'muted', style: { margin: '0', fontSize: '0.84rem' } },
+            'No class topic scores yet. Completed vivas will populate the heatmap here.'
+          )
     );
   }
 
-  function buildAnalyticsCard() {
+  function buildHeatmapCard() {
     const a = state.analytics;
     const synth = a && a.synthetic_baseline && typeof a.synthetic_baseline === 'object' ? a.synthetic_baseline : null;
     return h(
@@ -144,17 +458,29 @@ export function createLecturerView(root, ctx) {
       { id: 'lecturer-analytics', class: 'card stack', 'aria-labelledby': 'analytics-title' },
       h(
         'div',
-        { class: 'card-header' },
+        { class: 'card-header', style: { marginBottom: '2px' } },
         h(
           'div',
           null,
-          h('h2', { id: 'analytics-title', class: 'card-title' }, 'Cohort Analytics: Next-Lecture Focus'),
-          h('p', { class: 'card-subtitle' }, 'Real vivas only, grouped by assignment and criterion. Advisory; no student is graded here.')
+          h('h2', { id: 'analytics-title', class: 'card-title' }, 'Class Misconception Heatmap'),
+          h('p', { class: 'card-subtitle' }, 'Real vivas only · Practice signals, never grades.')
         ),
-        h('button', { type: 'button', class: 'btn btn--sm', disabled: state.analyticsLoading, onClick: () => loadAnalytics() }, state.analyticsLoading ? 'Loading…' : 'Refresh')
+        h(
+          'button',
+          {
+            id: 'lec-refresh-analytics',
+            type: 'button',
+            class: 'btn btn--sm',
+            disabled: state.analyticsLoading,
+            onClick: () => loadAnalytics(),
+          },
+          state.analyticsLoading ? 'Loading…' : 'Refresh'
+        )
       ),
-      state.analyticsError ? h('div', { class: 'banner banner--rose', role: 'alert' }, h('p', { class: 'banner-body' }, state.analyticsError)) : null,
-      !a && !state.analyticsError ? h('p', { class: 'muted', style: { margin: '0' } }, 'Loading cohort analytics…') : null,
+      state.analyticsError
+        ? h('div', { class: 'banner banner--rose', role: 'alert' }, h('p', { class: 'banner-body' }, state.analyticsError))
+        : null,
+      !a && !state.analyticsError ? h('p', { class: 'muted', style: { margin: '0' } }, 'Loading class heatmap…') : null,
       a ? analyticsBody(a, null) : null,
       a && a.synthetic_available
         ? h(
@@ -169,10 +495,10 @@ export function createLecturerView(root, ctx) {
                 loadAnalytics('analytics-synthetic-toggle');
               },
             }),
-            'Fewer than 3 real vivas. Show a clearly labelled synthetic baseline (illustrative only, never mixed into real counts).'
+            'Fewer than 3 real vivas. Show a clearly labelled example class (illustrative only, never mixed into real counts).'
           )
         : null,
-      synth ? analyticsBody(synth, 'SYNTHETIC BASELINE — illustrative, not real students') : null
+      synth ? analyticsBody(synth, 'EXAMPLE CLASS — illustrative, not real students') : null
     );
   }
 
@@ -193,39 +519,60 @@ export function createLecturerView(root, ctx) {
         const target = items.find((r) => r.status === 'pending') || items[0];
         await selectReview(target.id);
       } else {
+        selectSeq += 1;
         state.selectedReviewId = '';
         state.selectedDetail = null;
+        state.guidanceText = '';
       }
     } catch (err) {
-      state.errorMsg = `Failed to load Lecturer HITL queue: ${err.message}`;
+      state.errorMsg = `Could not load the review list: ${err.message}`;
     } finally {
       state.busy = false;
       render();
     }
   }
 
-  async function selectReview(reviewId) {
+  let selectSeq = 0;
+
+  async function selectReview(reviewId, focusGuidance = false) {
+    const seq = ++selectSeq;
+    const changed = String(reviewId) !== String(state.selectedReviewId);
     state.selectedReviewId = reviewId;
     state.errorMsg = '';
+    if (changed) {
+      // Never leave another student's review or draft guidance attached to this selection.
+      state.selectedDetail = null;
+      state.guidanceText = '';
+      render();
+    }
+    let ok = false;
     try {
       const detail = await api.getReview(reviewId);
+      if (seq !== selectSeq) return;
       state.selectedDetail = detail.review || detail;
       if (!state.guidanceText) {
-        state.guidanceText =
-          'Guide the student step by step to trace their loop/invariant with a 3-element concrete example without revealing the answer.';
+        state.guidanceText = CUES[1].text;
       }
+      ok = true;
     } catch (err) {
-      state.errorMsg = `Could not inspect review ${reviewId}: ${err.message}`;
+      if (seq !== selectSeq) return;
+      state.selectedDetail = null;
+      state.errorMsg = `Could not open this student's review: ${err.message}`;
     }
     render();
+    if (focusGuidance && ok) {
+      pendingFocusId = null;
+      document.getElementById('hitl-guidance-input')?.focus();
+    }
   }
 
   async function submitDecision(action) {
     const rev = state.selectedDetail;
     if (!rev || state.busy) return;
     if (action === 'resume' && !state.guidanceText.trim()) {
-      state.errorMsg = 'Please enter lecturer coaching guidance or a custom follow-up question before resuming.';
+      state.errorMsg = 'Please add a short hint or pick one of the coaching cues before resuming.';
       render();
+      document.getElementById('hitl-guidance-input')?.focus();
       return;
     }
 
@@ -247,18 +594,21 @@ export function createLecturerView(root, ctx) {
       state.resumedVivaId = res.viva_id || rev.viva_id || (res.viva && res.viva.id) || '';
       state.infoMsg =
         action === 'finalize'
-          ? `Approved & finalized viva ${state.resumedVivaId}.`
-          : `Resumed live viva ${state.resumedVivaId} with lecturer guidance in ${state.modeOverride.replace(/_/g, ' ')} mode.`;
+          ? 'Review approved and finalized.'
+          : 'Viva resumed with your guidance. The student can continue right away.';
       state.guidanceText = '';
       announce(state.infoMsg);
       await loadReviews(rev.id);
       ctx.emit('telemetry-updated');
     } catch (err) {
-      state.errorMsg =
-        err.status === 409
-          ? 'Version conflict (409): This checkpoint was already updated. Refreshing queue…'
-          : `Override rejected: ${err.message}`;
-      if (err.status === 409) await loadReviews();
+      if (err.status === 409) {
+        await loadReviews(rev.id);
+        // Set after the reload, which clears messages, so the conflict stays visible.
+        state.errorMsg =
+          'Another reviewer updated this student first, so the list was refreshed. Please check the latest state before deciding.';
+      } else {
+        state.errorMsg = `Your decision could not be saved: ${err.message}`;
+      }
     } finally {
       state.busy = false;
       render();
@@ -302,69 +652,97 @@ export function createLecturerView(root, ctx) {
       announce(state.authorNotice);
       ctx.emit('assignment-synced', { assignmentId: createdId });
     } catch (err) {
-      state.errorMsg = `Could not create assignment: ${err.message}`;
+      state.errorMsg = `Could not create the assignment: ${err.message}`;
     } finally {
       state.authorBusy = false;
       render();
     }
   }
 
-  function reasonTone(reason) {
-    if (reason === 'integrity_flag') return 'rose';
-    if (reason === 'low_authorship_confidence') return 'amber';
-    return 'amber';
-  }
-
-  function render() {
-    clear(root);
-    const rev = state.selectedDetail;
-    const isPending = rev && (rev.status === 'pending' || !rev.status);
-
-    const queueCard = h(
-      'div',
-      { class: 'card stack' },
+  function buildQueueCard() {
+    const pendingCount = state.reviews.filter((r) => r.status === 'pending' || !r.status).length;
+    return h(
+      'section',
+      { class: 'card stack', 'aria-labelledby': 'queue-title' },
       h(
         'div',
-        { class: 'card-header' },
+        { class: 'card-header', style: { marginBottom: '2px' } },
         h(
           'div',
           null,
-          h('h2', { class: 'card-title' }, 'Paused Viva HITL Queue'),
-          h('p', { class: 'card-subtitle' }, 'Atomic SQLite checkpoints awaiting lecturer review')
+          h('h2', { id: 'queue-title', class: 'card-title' }, 'Students Waiting'),
+          h(
+            'p',
+            { class: 'card-subtitle' },
+            pendingCount > 0
+              ? `${pendingCount} paused viva${pendingCount === 1 ? '' : 's'} ready for a quick hint`
+              : 'All caught up — no paused vivas'
+          )
         ),
         h(
           'button',
-          { type: 'button', class: 'btn btn--sm', disabled: state.busy, onClick: () => loadReviews() },
+          {
+            id: 'lec-refresh-queue',
+            type: 'button',
+            class: 'btn btn--sm',
+            disabled: state.busy,
+            onClick: () => loadReviews(),
+          },
           state.busy ? 'Refreshing…' : 'Refresh'
         )
       ),
       state.reviews.length > 0
         ? h(
-            'div',
-            { class: 'stack', style: { gap: '8px' } },
+            'ul',
+            { class: 'lec-queue' },
             state.reviews.map((r) => {
-              const conf = r.confidence_at_pause ?? r.authorship_confidence ?? r.confidence ?? 0;
-              const confPct = conf <= 1 && conf > 0 ? Math.round(conf * 100) : clampPct(conf);
               const selected = String(r.id) === String(state.selectedReviewId);
+              const name = r.student_name || 'A student';
+              const done = r.status && r.status !== 'pending';
+              const reasonMeta = getReasonMeta(r.reason_code);
+              const courseTag = r.course_code ? `${r.course_code}` : '';
               return h(
-                'button',
-                {
-                  type: 'button',
-                  class: `review-item ${selected ? 'review-item--selected' : ''}`,
-                  onClick: () => selectReview(r.id),
-                },
+                'li',
+                { class: `lec-student ${selected ? 'lec-student--selected' : ''}` },
                 h(
                   'div',
-                  { class: 'row row--between', style: { width: '100%' } },
-                  h('strong', null, r.student_name || `Viva ${r.viva_id}`),
-                  chip(r.status || 'pending', r.status === 'pending' ? 'amber' : 'emerald')
+                  { class: 'row row--between' },
+                  h(
+                    'div',
+                    { class: 'lec-student-id' },
+                    h('strong', null, name),
+                    courseTag ? h('span', { class: 'muted lec-student-course' }, ` · ${courseTag}`) : null
+                  ),
+                  done ? chip('Reviewed', 'emerald') : chip(plainReason(r.reason_code), reasonMeta.tone)
                 ),
                 h(
                   'div',
                   { class: 'row' },
-                  chip(r.reason_code || 'circular_impasse', reasonTone(r.reason_code)),
-                  chip(`Authorship ${confPct}%`, confPct < 40 ? 'rose' : 'indigo'),
-                  chip(`v${r.version ?? 1}`, '')
+                  h(
+                    'button',
+                    {
+                      id: `lec-review-${r.id}`,
+                      type: 'button',
+                      class: selected ? 'btn btn--sm btn--primary' : 'btn btn--sm',
+                      'aria-pressed': selected ? 'true' : 'false',
+                      'aria-label': `Review student ${name}`,
+                      onClick: () => selectReview(r.id),
+                    },
+                    'Review student'
+                  ),
+                  !done
+                    ? h(
+                        'button',
+                        {
+                          id: `lec-guide-${r.id}`,
+                          type: 'button',
+                          class: 'btn btn--sm',
+                          'aria-label': `Add guidance for ${name}`,
+                          onClick: () => selectReview(r.id, true),
+                        },
+                        'Add guidance'
+                      )
+                    : null
                 )
               );
             })
@@ -372,279 +750,408 @@ export function createLecturerView(root, ctx) {
         : h(
             'div',
             { class: 'empty-state' },
-            'No paused vivas in the queue yet. Trigger 3 vague answers in Live Viva (using the Judge Quick-Test Bar) to see an automatic HITL pause!'
+            'Nobody needs review right now. When a student gets stuck in a viva, they will appear here.'
           )
     );
+  }
 
-    const detailCard = rev
-      ? h(
-          'div',
-          { class: 'card card--elevated stack' },
-          h(
-            'div',
-            { class: 'card-header' },
-            h(
+  function technicalDetails(rev) {
+    const trace = Array.isArray(rev.agent_trace) ? rev.agent_trace : [];
+    const guard = Array.isArray(rev.guardrail_log) ? rev.guardrail_log : [];
+    const a = state.analytics;
+    const reasons = a && Array.isArray(a.hitl_pause_reasons) ? a.hitl_pause_reasons : [];
+    const blockedCount = guard.filter((g) => g && (g.blocked === true || String(g.status || '').toLowerCase() === 'blocked')).length;
+
+    let summaryLabel = 'Inspect AI Reasoning Trace & Safety Checks';
+    if (trace.length > 0) {
+      const stepPart = `${trace.length} step${trace.length === 1 ? '' : 's'}`;
+      const safetyPart = blockedCount > 0 ? `${blockedCount} blocked` : 'all passed';
+      summaryLabel = `Inspect AI Reasoning Trace & Safety Checks (${stepPart} · ${safetyPart})`;
+    } else if (guard.length > 0) {
+      const safetyPart = blockedCount > 0 ? `${blockedCount} blocked` : 'all passed';
+      summaryLabel = `Inspect AI Reasoning Trace & Safety Checks (${guard.length} check${guard.length === 1 ? '' : 's'} · ${safetyPart})`;
+    }
+
+    return h(
+      'details',
+      {
+        class: 'tech-drawer lec-details',
+        open: state.techOpen,
+        onToggle: (e) => {
+          state.techOpen = e.target.open;
+        },
+      },
+      h('summary', null, summaryLabel),
+      h(
+        'div',
+        { class: 'stack tech-drawer-body' },
+        trace.length > 0
+          ? h(
               'div',
-              null,
-              h('h2', { class: 'card-title' }, `HITL Checkpoint: ${rev.student_name || rev.viva_id}`),
-              h('p', { class: 'card-subtitle' }, `Review ID: ${rev.id} · Viva ID: ${rev.viva_id} · Optimistic Lock v${rev.version ?? 1}`)
-            ),
-            h(
-              'div',
-              { class: 'row' },
-              chip(rev.reason_code || 'circular_impasse', reasonTone(rev.reason_code)),
-              chip(rev.status || 'pending', isPending ? 'amber' : 'emerald')
-            )
-          ),
-
-          rev.reason_summary
-            ? h('div', { class: 'banner banner--amber' }, h('p', { class: 'banner-body' }, rev.reason_summary))
-            : null,
-
-          rev.submission_snapshot || rev.submission || rev.submission_code
-            ? h(
+              { class: 'stack', style: { gap: '6px' } },
+              h('h4', { class: 'field-label', style: { margin: '0' } }, 'Intermediate 4-Agent Reasoning Trace'),
+              h(
                 'div',
-                { class: 'stack', style: { gap: '6px' } },
-                h('h3', { class: 'field-label', style: { margin: '0' } }, 'Student Submission Snapshot'),
-                h('pre', { class: 'code-block', style: { maxHeight: '200px' } }, rev.submission_snapshot || rev.submission || rev.submission_code)
-              )
-            : null,
-
-          Array.isArray(rev.agent_trace) && rev.agent_trace.length > 0
-            ? h(
-                'div',
-                { class: 'stack', style: { gap: '6px' } },
-                h('h3', { class: 'field-label', style: { margin: '0' } }, 'Intermediate 4-Agent Reasoning Trace'),
+                { class: 'table-wrap' },
                 h(
-                  'div',
-                  { class: 'table-wrap' },
+                  'table',
+                  { class: 'data-table' },
+                  h('thead', null, h('tr', null, h('th', null, 'Agent'), h('th', null, 'Summary'), h('th', null, 'Latency'))),
                   h(
-                    'table',
-                    { class: 'data-table' },
-                    h('thead', null, h('tr', null, h('th', null, 'Agent'), h('th', null, 'Summary'), h('th', null, 'Latency'))),
-                    h(
-                      'tbody',
-                      null,
-                      rev.agent_trace.map((step) =>
-                        h(
-                          'tr',
-                          null,
-                          h('td', { class: 'mono' }, step.agent || step.name || '—'),
-                          h('td', null, step.summary || step.detail || step.message || '—'),
-                          h('td', { class: 'mono' }, formatMs(step.latency_ms))
-                        )
+                    'tbody',
+                    null,
+                    trace.map((step) =>
+                      h(
+                        'tr',
+                        null,
+                        h('td', { class: 'mono' }, step.agent || step.name || '—'),
+                        h('td', null, step.summary || step.detail || step.message || '—'),
+                        h('td', { class: 'mono' }, formatMs(step.latency_ms))
                       )
                     )
                   )
                 )
               )
-            : null,
-
-          Array.isArray(rev.guardrail_log) && rev.guardrail_log.length > 0
-            ? h(
-                'div',
-                { class: 'stack', style: { gap: '6px' } },
-                h('h3', { class: 'field-label', style: { margin: '0' } }, 'Guardrail Audit Log'),
-                h(
-                  'div',
-                  { class: 'row' },
-                  rev.guardrail_log.map((g) => {
-                    const isBlocked = g.blocked === true || g.status === 'blocked';
-                    return chip(
-                      `${g.gate || g.name || g.guardrail || 'check'}: ${g.status ? String(g.status).toUpperCase() : isBlocked ? 'BLOCKED' : 'PASS'}`,
-                      isBlocked ? 'rose' : 'emerald'
-                    );
-                  })
-                )
-              )
-            : null,
-
-          // Override Controls
-          h(
-            'div',
-            { class: 'stack', style: { gap: '10px', paddingTop: '6px', borderTop: '1px solid var(--border-subtle)' } },
-            h(
+            )
+          : null,
+        guard.length > 0
+          ? h(
               'div',
-              { class: 'field' },
-              h('label', { class: 'field-label', for: 'hitl-guidance-input' }, 'Lecturer Custom Question / Coaching Cue (Anti-Spoiler Checked)'),
-              h('textarea', {
-                id: 'hitl-guidance-input',
-                class: 'textarea',
-                disabled: !isPending || state.busy,
-                value: state.guidanceText,
-                placeholder: 'Enter a tailored follow-up probe or scaffold cue for the Examiner to deliver…',
-                onInput: (e) => {
-                  state.guidanceText = e.target.value;
-                },
-              })
-            ),
-            h(
-              'div',
-              { class: 'row row--between' },
-              h(
-                'div',
-                { class: 'field', style: { maxWidth: '280px' } },
-                h('label', { class: 'field-label', for: 'hitl-mode-select' }, 'Override Examiner Mode'),
-                h(
-                  'select',
-                  {
-                    id: 'hitl-mode-select',
-                    class: 'select',
-                    disabled: !isPending || state.busy,
-                    value: state.modeOverride,
-                    onChange: (e) => {
-                      state.modeOverride = e.target.value;
-                    },
-                  },
-                  h('option', { value: 'supportive_scaffold' }, 'Supportive Scaffold'),
-                  h('option', { value: 'socratic_deep_dive' }, 'Socratic Deep-Dive'),
-                  h('option', { value: 'devils_advocate' }, "Devil's Advocate"),
-                  h('option', { value: 'warmup_ownership' }, 'Ownership Warm-Up')
-                )
-              ),
+              { class: 'stack', style: { gap: '6px' } },
+              h('h4', { class: 'field-label', style: { margin: '0' } }, 'Guardrail Audit Log'),
               h(
                 'div',
                 { class: 'row' },
-                h(
-                  'button',
-                  {
-                    type: 'button',
-                    class: 'btn btn--primary',
-                    disabled: !isPending || state.busy,
-                    onClick: () => submitDecision('resume'),
-                  },
-                  'Resume Live Viva'
-                ),
-                h(
-                  'button',
-                  {
-                    type: 'button',
-                    class: 'btn btn--emerald',
-                    disabled: !isPending || state.busy,
-                    onClick: () => submitDecision('finalize'),
-                  },
-                  'Approve & Finalize'
-                )
+                guard.map((g) => {
+                  const isBlocked = g.blocked === true || String(g.status || '').toLowerCase() === 'blocked';
+                  return chip(
+                    `${g.gate || g.name || g.guardrail || 'check'}: ${g.status ? String(g.status).toUpperCase() : isBlocked ? 'BLOCKED' : 'PASS'}`,
+                    isBlocked ? 'rose' : 'emerald'
+                  );
+                })
               )
             )
-          )
-        )
-      : h(
-          'div',
-          { class: 'card empty-state' },
-          'Select a paused viva checkpoint on the left to inspect its submission, 4-agent trace, and override controls.'
-        );
+          : null,
+        rev.reason_summary
+          ? h('p', { class: 'mono muted', style: { margin: '0', overflowWrap: 'anywhere' } }, `System trigger: ${rev.reason_summary}`)
+          : null,
+        h(
+          'p',
+          { class: 'mono muted', style: { margin: '0', overflowWrap: 'anywhere' } },
+          `Review ID: ${rev.id}${rev.viva_id ? ` · Viva: ${rev.viva_id}` : ''} · Optimistic Lock v${rev.version ?? 1} · Code: ${rev.reason_code || 'circular_impasse'}`
+        ),
+        reasons.length > 0
+          ? h(
+              'div',
+              { class: 'stack', style: { gap: '6px' } },
+              h('h4', { class: 'field-label', style: { margin: '0' } }, 'Pause reasons across class'),
+              h(
+                'ul',
+                { class: 'dossier-list' },
+                reasons.map((r) => h('li', null, `${String(r.reason || 'unspecified').replace(/_/g, ' ')}: ${Number(r.count) || 0}`))
+              )
+            )
+          : null,
+        trace.length === 0 && guard.length === 0 && reasons.length === 0
+          ? h('p', { class: 'muted', style: { margin: '0' } }, 'No agent trace records attached to this review.')
+          : null
+      )
+    );
+  }
 
-    const authoringCard = h(
-      'form',
-      { class: 'card stack', onSubmit: createNewAssignment },
+  function buildDetailCard() {
+    const rev = state.selectedDetail;
+    if (!rev) {
+      return h(
+        'section',
+        { class: 'card empty-state' },
+        'Select a student on the left to review their work and send a coaching hint.'
+      );
+    }
+    const isPending = rev.status === 'pending' || !rev.status;
+    const submission = rev.submission_snapshot || rev.submission || rev.submission_code;
+    const courseLine = [rev.course_code, rev.assignment_title].filter(Boolean).join(' · ');
+
+    let evidence = Array.isArray(rev.evidence) && rev.evidence.length
+      ? rev.evidence
+      : Array.isArray(rev.evidence_quotes)
+      ? rev.evidence_quotes
+      : [];
+    if (!evidence.length && Array.isArray(rev.messages)) {
+      evidence = rev.messages
+        .filter((m) => m && m.role === 'student' && !m.blocked && typeof m.text === 'string' && m.text.trim())
+        .slice(-2)
+        .map((m) => ({ quote: m.text }));
+    } else {
+      evidence = evidence.slice(-2);
+    }
+
+    return h(
+      'section',
+      { class: 'card card--elevated stack', 'aria-labelledby': 'review-title' },
       h(
         'div',
-        { class: 'card-header' },
+        { class: 'card-header', style: { marginBottom: '0' } },
         h(
           'div',
           null,
-          h('h2', { class: 'card-title' }, 'Quick Rubric & Assignment Authoring'),
-          h('p', { class: 'card-subtitle' }, 'Publish a custom oral defense assignment & rubric live into SQLite')
-        )
+          h('h2', { id: 'review-title', class: 'card-title' }, rev.student_name || 'Student'),
+          h(
+            'p',
+            { class: 'card-subtitle' },
+            courseLine || (isPending ? 'Paused oral defence awaiting lecturer guidance' : 'Resolved review')
+          )
+        ),
+        chip(isPending ? 'Waiting for your cue' : 'Reviewed', isPending ? 'amber' : 'emerald')
       ),
-      state.authorNotice
-        ? h('div', { class: 'banner banner--emerald', role: 'status' }, h('p', { class: 'banner-body' }, state.authorNotice))
-        : null,
+      buildSummaryCardForReview(rev),
       h(
         'div',
-        { class: 'row' },
+        { class: 'stack', style: { gap: '10px', paddingTop: '2px' } },
+        buildCoachingCues(isPending),
         h(
           'div',
-          { class: 'field', style: { flex: '0 1 160px' } },
-          h('label', { class: 'field-label', for: 'author-code' }, 'Course Code'),
-          h('input', {
-            id: 'author-code',
-            type: 'text',
-            class: 'input',
-            required: true,
-            value: state.authorCourseCode,
+          { class: 'field lec-guidance-field' },
+          h('label', { class: 'field-label', for: 'hitl-guidance-input' }, 'Guidance for the examiner'),
+          h('textarea', {
+            id: 'hitl-guidance-input',
+            class: 'textarea lec-guidance-input',
+            disabled: !isPending || state.busy,
+            value: state.guidanceText,
+            placeholder: 'Write a brief Socratic nudge or pick one of the coaching cues above…',
             onInput: (e) => {
-              state.authorCourseCode = e.target.value;
+              state.guidanceText = e.target.value;
             },
           })
         ),
         h(
           'div',
-          { class: 'field', style: { flex: '2 1 240px' } },
-          h('label', { class: 'field-label', for: 'author-title' }, 'Assignment Title'),
-          h('input', {
-            id: 'author-title',
-            type: 'text',
-            class: 'input',
-            required: true,
-            value: state.authorTitle,
-            onInput: (e) => {
-              state.authorTitle = e.target.value;
-            },
-          })
-        ),
-        h(
-          'div',
-          { class: 'field', style: { flex: '0 1 150px' } },
-          h('label', { class: 'field-label', for: 'author-type' }, 'Defense Type'),
+          { class: 'lec-action-bar' },
           h(
-            'select',
-            {
-              id: 'author-type',
-              class: 'select',
-              value: state.authorType,
-              onChange: (e) => {
-                state.authorType = e.target.value;
+            'div',
+            { class: 'field lec-mode-field' },
+            h('label', { class: 'field-label', for: 'hitl-mode-select' }, 'Override Examiner Mode'),
+            h(
+              'select',
+              {
+                id: 'hitl-mode-select',
+                class: 'select',
+                disabled: !isPending || state.busy,
+                value: state.modeOverride,
+                onChange: (e) => {
+                  state.modeOverride = e.target.value;
+                },
               },
-            },
-            h('option', { value: 'code' }, 'Code Defense'),
-            h('option', { value: 'essay' }, 'Essay / Case Brief')
+              h('option', { value: 'supportive_scaffold' }, 'Supportive Coach (Recommended)'),
+              h('option', { value: 'devils_advocate' }, "Devil's Advocate (Challenge)"),
+              h('option', { value: 'socratic_deep_dive' }, 'Socratic Deep-Dive'),
+              h('option', { value: 'warmup_ownership' }, 'Ownership Warm-Up')
+            )
+          ),
+          h(
+            'div',
+            { class: 'row lec-action-btns' },
+            h(
+              'button',
+              {
+                id: 'btn-resume-viva',
+                type: 'button',
+                class: 'btn btn--primary',
+                disabled: !isPending || state.busy,
+                onClick: () => submitDecision('resume'),
+              },
+              'Resume Live Viva'
+            ),
+            h(
+              'button',
+              {
+                id: 'btn-approve-finalize',
+                type: 'button',
+                class: 'btn btn--emerald',
+                disabled: !isPending || state.busy,
+                onClick: () => submitDecision('finalize'),
+              },
+              'Approve & Finalize'
+            )
           )
         )
       ),
+      submission
+        ? h(
+            'div',
+            { class: 'stack', style: { gap: '6px', paddingTop: '6px', borderTop: '1px solid var(--border-subtle)' } },
+            h('h3', { class: 'field-label', style: { margin: '0' } }, 'Student Submission Snapshot'),
+            h(
+              'pre',
+              {
+                class: 'code-block lec-submission-box',
+                tabIndex: 0,
+                'aria-label': 'Student submission snapshot',
+              },
+              submission
+            )
+          )
+        : h('p', { class: 'muted', style: { margin: '0' } }, 'No submission snapshot attached to this review.'),
+      evidence.length > 0
+        ? h(
+            'div',
+            { class: 'stack', style: { gap: '6px' } },
+            h('h3', { class: 'field-label', style: { margin: '0' } }, 'Recent student answers'),
+            evidence.map((ev) => h('blockquote', { class: 'lec-quote' }, String((ev && (ev.quote || ev.text)) || ev || '')))
+          )
+        : null,
+      technicalDetails(rev),
       h(
-        'div',
-        { class: 'split-grid' },
+        'p',
+        { class: 'lec-meta-footer' },
+        `Review ID ${rev.id} · Optimistic Lock v${rev.version ?? 1}`
+      )
+    );
+  }
+
+  function buildAuthoringDetails() {
+    return h(
+      'details',
+      {
+        class: 'card tech-drawer lec-details',
+        open: state.authorOpen,
+        onToggle: (e) => {
+          state.authorOpen = e.target.open;
+        },
+      },
+      h('summary', { class: 'card-title lec-drawer-title' }, '+ Create Custom Viva Assignment & Rubric'),
+      h(
+        'form',
+        { class: 'stack', style: { paddingTop: '12px' }, onSubmit: createNewAssignment },
+        h(
+          'p',
+          { class: 'card-subtitle', style: { margin: '0' } },
+          'Add a new oral-defence assignment and rubric. Students can pick it in Live Viva straight away.'
+        ),
+        state.authorNotice
+          ? h('div', { class: 'banner banner--emerald', role: 'status' }, h('p', { class: 'banner-body' }, state.authorNotice))
+          : null,
         h(
           'div',
-          { class: 'field' },
-          h('label', { class: 'field-label', for: 'author-rubric' }, 'Rubric Criteria (Name | Weight | Description per line)'),
-          h('textarea', {
-            id: 'author-rubric',
-            class: 'textarea',
-            value: state.authorRubricRaw,
-            onInput: (e) => {
-              state.authorRubricRaw = e.target.value;
-            },
-          })
+          { class: 'row' },
+          h(
+            'div',
+            { class: 'field', style: { flex: '0 1 160px' } },
+            h('label', { class: 'field-label', for: 'author-code' }, 'Course Code'),
+            h('input', {
+              id: 'author-code',
+              type: 'text',
+              class: 'input',
+              required: true,
+              value: state.authorCourseCode,
+              onInput: (e) => {
+                state.authorCourseCode = e.target.value;
+              },
+            })
+          ),
+          h(
+            'div',
+            { class: 'field', style: { flex: '2 1 240px' } },
+            h('label', { class: 'field-label', for: 'author-title' }, 'Assignment Title'),
+            h('input', {
+              id: 'author-title',
+              type: 'text',
+              class: 'input',
+              required: true,
+              value: state.authorTitle,
+              onInput: (e) => {
+                state.authorTitle = e.target.value;
+              },
+            })
+          ),
+          h(
+            'div',
+            { class: 'field', style: { flex: '0 1 150px' } },
+            h('label', { class: 'field-label', for: 'author-type' }, 'Defense Type'),
+            h(
+              'select',
+              {
+                id: 'author-type',
+                class: 'select',
+                value: state.authorType,
+                onChange: (e) => {
+                  state.authorType = e.target.value;
+                },
+              },
+              h('option', { value: 'code' }, 'Code Defense'),
+              h('option', { value: 'essay' }, 'Essay / Case Brief')
+            )
+          )
         ),
         h(
           'div',
-          { class: 'field' },
-          h('label', { class: 'field-label', for: 'author-sample' }, 'Default Sample Submission'),
-          h('textarea', {
-            id: 'author-sample',
-            class: 'textarea textarea--code',
-            style: { minHeight: '110px' },
-            value: state.authorSample,
-            onInput: (e) => {
-              state.authorSample = e.target.value;
-            },
-          })
-        )
-      ),
-      h(
-        'div',
-        { class: 'row' },
+          { class: 'split-grid' },
+          h(
+            'div',
+            { class: 'field' },
+            h(
+              'details',
+              {
+                class: 'lec-details lec-rubric-details',
+                open: state.rubricOpen,
+                onToggle: (e) => {
+                  state.rubricOpen = e.target.open;
+                },
+              },
+              h('summary', null, 'Quick Rubric Authoring'),
+              h(
+                'div',
+                { class: 'field', style: { paddingTop: '8px' } },
+                h('label', { class: 'field-label', for: 'author-rubric' }, 'Rubric Criteria (Name | Weight | Description per line)'),
+                h('textarea', {
+                  id: 'author-rubric',
+                  class: 'textarea',
+                  value: state.authorRubricRaw,
+                  onInput: (e) => {
+                    state.authorRubricRaw = e.target.value;
+                  },
+                })
+              )
+            )
+          ),
+          h(
+            'div',
+            { class: 'field' },
+            h('label', { class: 'field-label', for: 'author-sample' }, 'Default Sample Submission'),
+            h('textarea', {
+              id: 'author-sample',
+              class: 'textarea textarea--code',
+              style: { minHeight: '110px' },
+              value: state.authorSample,
+              onInput: (e) => {
+                state.authorSample = e.target.value;
+              },
+            })
+          )
+        ),
         h(
-          'button',
-          { type: 'submit', class: 'btn btn--primary', disabled: state.authorBusy },
-          state.authorBusy ? 'Publishing…' : 'Publish Assignment & Rubric'
+          'div',
+          { class: 'row' },
+          h(
+            'button',
+            { type: 'submit', class: 'btn btn--primary', disabled: state.authorBusy },
+            state.authorBusy ? 'Publishing…' : 'Publish Assignment & Rubric'
+          )
         )
       )
     );
+  }
 
+  // Keyboard focus survives re-renders: only if focus was inside this view (or is waiting on a
+  // control that is temporarily disabled), never stolen from elsewhere.
+  let pendingFocusId = null;
+
+  function render() {
+    const active = document.activeElement;
+    if (active && active !== document.body && root.contains(active) && active.id) {
+      pendingFocusId = active.id;
+    }
+    clear(root);
     append(
       root,
       h(
@@ -657,11 +1164,12 @@ export function createLecturerView(root, ctx) {
           ? h(
               'div',
               { class: 'banner banner--emerald', role: 'status' },
-              h('div', null, h('p', { class: 'banner-title' }, 'HITL Decision Applied'), h('p', { class: 'banner-body' }, state.infoMsg)),
+              h('div', null, h('p', { class: 'banner-title' }, 'Done'), h('p', { class: 'banner-body' }, state.infoMsg)),
               state.resumedVivaId
                 ? h(
                     'button',
                     {
+                      id: 'btn-return-viva',
                       type: 'button',
                       class: 'btn btn--primary',
                       onClick: () => ctx.navigateTo('viva', { vivaId: state.resumedVivaId }),
@@ -671,11 +1179,25 @@ export function createLecturerView(root, ctx) {
                 : null
             )
           : null,
-        buildAnalyticsCard(),
-        h('div', { class: 'split-grid' }, queueCard, detailCard),
-        authoringCard
+        h(
+          'div',
+          { class: 'split-grid lec-workspace-grid' },
+          h('div', { class: 'stack' }, buildQueueCard(), buildHeatmapCard()),
+          buildDetailCard()
+        ),
+        buildAuthoringDetails()
       )
     );
+    if (pendingFocusId) {
+      const el = document.getElementById(pendingFocusId);
+      const focusFree = !document.activeElement || document.activeElement === document.body;
+      if (el && !el.disabled && focusFree) {
+        el.focus();
+        pendingFocusId = null;
+      } else if (!el || !focusFree || !(state.busy || state.analyticsLoading || state.authorBusy)) {
+        pendingFocusId = null;
+      }
+    }
   }
 
   return {

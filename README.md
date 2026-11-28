@@ -32,7 +32,7 @@ Open the offline 7-slide pitch deck at [`pitch/slides.html`](pitch/slides.html) 
 
 ## Judge-Ready Walkthrough
 
-Follow [the three-minute demo](pitch/demo-script.md): **University / Institution → Blackboard sandbox extract and quarantine → Live Viva → Devil’s Advocate → Lecturer HITL override → Finish & Generate Dossier → Re-Defend Weakest Criterion → Re-generate Dossier with learning delta → Lecturer HITL → Cohort Analytics → Evals & Telemetry**.
+Follow [the three-minute demo](pitch/demo-script.md): **University / Institution → Blackboard sandbox extract and quarantine → Live Viva → Devil’s Advocate → Lecturer Review (review student → Add guidance → Resume Live Viva) → Finish & Generate Dossier → Re-Defend Weakest Criterion → Re-generate Dossier with learning delta → Lecturer Review → Class summary → Evals & Telemetry**.
 
 - **Readable examiner turns:** safe DOM formatting for inline code and emphasis, with rubric and line citations kept separate from the spoken question.
 - **Executive report:** the **University Assessment & Authorship Report** shows an advisory verdict, strengths, gaps and rubric evidence quoted from student turns. Use **Print Report** or **Download Markdown Dossier**. The human lecturer retains final grading authority; heuristic scores do not establish authorship or misconduct.
@@ -47,7 +47,7 @@ Follow [the three-minute demo](pitch/demo-script.md): **University / Institution
   6. Click **Re-generate Dossier**. The regenerated dossier includes the Learning Delta section and quotes.
 
   The baseline is saved once and never overwritten. The delta is a heuristic change within one session, not evidence of lasting learning, and it can be zero or negative.
-- **Class re-teaching heatmap:** the **Lecturer HITL** tab contains **Cohort Analytics: Next-Lecture Focus**, which aggregates real vivas by assignment and criterion, lists struggling criteria and suggests a next-lecture focus. A synthetic baseline is shown only with fewer than three real vivas and is labelled separately.
+- **Class re-teaching heatmap:** the **Lecturer Review** tab contains **Class summary** and **What should I teach next?**, which aggregate real vivas by assignment and criterion, list struggling criteria and suggest a next-lecture focus. A synthetic baseline is shown only with fewer than three real vivas and is labelled separately.
 - **Memory-only engine switcher:** click the **AI Engine** pill in the top bar to open the engine dialog, then choose the local engine or enter a cloud key. The key stays in server memory for the session and is never written to `.env`, SQLite, logs, responses or the browser. Local selection forces the local engine even when `.env` holds a key.
 - **Rehearsal evidence:** rerun `POST /api/evals/run` before presenting and show the actual result. These checks do not establish classroom efficacy or production certification.
 - **Learning and analytics limits:** the learning delta is one session's heuristic score change. Heatmap aggregates describe vivas recorded in this deployment, and synthetic data is labelled separately. Neither establishes lasting learning or cohort effects.
@@ -95,7 +95,7 @@ flowchart TD
     end
     HITL["Lecturer HITL<br/>pause · inspect · guidance · atomic 409-safe resume"]
     LOOP["Teaching loop<br/>POST /api/vivas/{id}/redefend · learning_delta<br/>GET /api/lecturer/analytics"]
-    UI["web/ · WCAG 2.2 AA · 0 external CDNs<br/>Live Viva · Blackboard MCP · Lecturer HITL · Evals & Telemetry"]
+    UI["web/ · WCAG 2.2 AA · 0 external CDNs<br/>Live Viva · Blackboard MCP · Lecturer Review · Evals & Telemetry"]
     BB --> MCP --> API
     API --> Harness
     Harness --> HITL

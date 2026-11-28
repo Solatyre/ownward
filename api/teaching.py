@@ -61,6 +61,48 @@ def weakest_criterion(rubric: list[dict[str, Any]], scores: dict[str, Any]) -> t
     return best
 
 
+def select_probe(analysis: dict[str, Any], turn_index: int) -> dict[str, Any]:
+    """Probe for a turn index. The fallback has id 'default' and no real submission lines."""
+    probes = analysis.get("probes") or []
+    if not probes:
+        return {
+            "id": "default",
+            "kind": "block",
+            "symbol": "submission",
+            "line_start": 1,
+            "line_end": 1,
+            "snippet": "",
+            "question_focus": "walk through your approach",
+            "edge_case_challenge": "What edge case could break this?",
+            "symbols": [],
+        }
+    return probes[turn_index % len(probes)]
+
+
+def probe_lines(probe: dict[str, Any]) -> tuple[int, int] | None:
+    """Real submission lines for a probe, or None when the probe is the fallback / has no line."""
+    if probe.get("id") == "default":
+        return None
+    line_start = probe.get("line_start")
+    if not isinstance(line_start, int) or isinstance(line_start, bool) or line_start < 1:
+        return None
+    line_end = probe.get("line_end")
+    if not isinstance(line_end, int) or isinstance(line_end, bool) or line_end < line_start:
+        line_end = line_start
+    return line_start, line_end
+
+
+def probe_symbol(probe: dict[str, Any]) -> str | None:
+    """Named symbol for a probe: `symbol`, else the first of `symbols`, else None (never invented)."""
+    symbol = probe.get("symbol")
+    if symbol:
+        return str(symbol)
+    symbols = probe.get("symbols")
+    if isinstance(symbols, list) and symbols and symbols[0]:
+        return str(symbols[0])
+    return None
+
+
 def build_micro_study_card(
     assignment: dict[str, Any],
     criterion: dict[str, Any],
@@ -68,7 +110,10 @@ def build_micro_study_card(
     score: int,
     probe: dict[str, Any],
 ) -> dict[str, Any]:
-    """Study card built only from supplied rubric text, lecturer notes and real submission lines."""
+    """Study card built only from supplied rubric text, lecturer notes and real submission lines.
+
+    When no real submission lines exist, focus_lines is [] and no line numbers are invented.
+    """
     name = str(criterion.get("name") or criterion_id)
     criteria_text = str(criterion.get("criteria") or "").strip()
     notes: list[dict[str, str]] = []
@@ -82,13 +127,23 @@ def build_micro_study_card(
                 "label": str(note.get("label") or ""),
                 "text": text,
             })
-    line_start = int(probe.get("line_start", 1))
-    line_end = int(probe.get("line_end", line_start))
-    symbol = str(probe.get("symbol") or "submission")
-    summary = (
-        f"{name} is at {score}%, below the {WEAK_THRESHOLD}% focus line. Rehearse this criterion "
-        f"against lines {line_start}-{line_end} of your submission before the focused re-defense."
-    )
+    lines = probe_lines(probe)
+    symbol = probe_symbol(probe)
+    if lines:
+        line_start, line_end = lines
+        focus_lines = [line_start, line_end]
+        where = f"lines {line_start}-{line_end}" + (f" (`{symbol}`)" if symbol else "")
+        summary = (
+            f"{name} is at {score}%, below the {WEAK_THRESHOLD}% focus line. Rehearse this criterion "
+            f"against lines {line_start}-{line_end} of your submission before the focused re-defense."
+        )
+    else:
+        focus_lines = []
+        where = "your submission"
+        summary = (
+            f"{name} is at {score}%, below the {WEAK_THRESHOLD}% focus line. Rehearse this criterion "
+            "against your submission before the focused re-defense. Submission line references are unavailable for this attempt."
+        )
     if not notes:
         summary += " Lecturer notes are unavailable for this module."
     return {
@@ -96,10 +151,45 @@ def build_micro_study_card(
         "criterion_name": name,
         "before_score": int(score),
         "summary": summary,
-        "focus_lines": [line_start, line_end],
+        "focus_lines": focus_lines,
         "lecture_notes": notes,
-        "question": f"Using lines {line_start}-{line_end} (`{symbol}`), explain in your own words: {criteria_text or name}",
+        "question": f"Using {where}, explain in your own words: {criteria_text or name}",
     }
+
+
+def study_card_for(
+    assignment: dict[str, Any] | None,
+    rubric_scores: dict[str, Any],
+    analysis: dict[str, Any] | None,
+    baseline: dict[str, Any] | None,
+) -> dict[str, Any] | None:
+    """Card for a viva response. Non-mutating.
+
+    - Persisted baseline present: its saved card (rebuilt from the saved criterion only if the
+      card is missing; the saved before_score is used, never a re-scored value).
+    - No baseline: a preview for the current weakest criterion below WEAK_THRESHOLD, not persisted.
+    Returns None when there is no assignment or no weak criterion.
+    """
+    if not assignment:
+        return None
+    rubric = assignment.get("rubric") or []
+    if baseline:
+        if isinstance(baseline.get("card"), dict):
+            return baseline["card"]
+        target = str(baseline.get("criterion_id") or "")
+        for idx, crit in enumerate(rubric):
+            if criterion_key(crit, idx) == target:
+                probe = select_probe(analysis or {}, idx)
+                return build_micro_study_card(
+                    assignment, crit, target, int(baseline.get("before_score", 0)), probe
+                )
+        return None
+    found = weakest_criterion(rubric, rubric_scores or {})
+    if found is None:
+        return None
+    idx, crit, score = found
+    cid = criterion_key(crit, idx)
+    return build_micro_study_card(assignment, crit, cid, int(score), select_probe(analysis or {}, idx))
 
 
 def build_learning_delta(
@@ -113,7 +203,9 @@ def build_learning_delta(
     cid = str(baseline["criterion_id"])
     cutoff = int(baseline.get("student_turns_at_baseline", 0))
     before_score = int(baseline["before_score"])
-    after_score = int((current_scores or {}).get(cid, before_score))
+    if cid not in (current_scores or {}):
+        return []  # never invent an "after" score for a criterion that has no current score
+    after_score = int(current_scores[cid])
     before_evidence: list[dict[str, Any]] = []
     after_evidence: list[dict[str, Any]] = []
     for ids, ev in student_evidence(messages):

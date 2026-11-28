@@ -23,6 +23,10 @@ export function initEngineSwitcher(ctx) {
 
   let selected = 'smart_structural';
   let busy = false;
+  let dirty = false; // user touched provider/key during this open; never overwrite with server state
+  keyInput.addEventListener('input', () => {
+    dirty = true;
+  });
 
   function showMsg(text, tone) {
     msg.hidden = !text;
@@ -53,6 +57,7 @@ export function initEngineSwitcher(ctx) {
             disabled: busy,
             onChange: () => {
               selected = p.id;
+              dirty = true;
               showMsg('');
               syncKeyField();
             },
@@ -81,6 +86,7 @@ export function initEngineSwitcher(ctx) {
     if (dialog.open) return;
     const mine = ++session;
     busy = false;
+    dirty = false;
     save.disabled = false;
     save.textContent = 'Apply engine';
     showMsg('');
@@ -92,7 +98,7 @@ export function initEngineSwitcher(ctx) {
       const st = await api.llmStatus();
       if (mine !== session || !dialog.open) return;
       const known = st && (st.selected_provider || st.configured_provider);
-      if (!busy && PROVIDERS.some((p) => p.id === known)) {
+      if (!busy && !dirty && PROVIDERS.some((p) => p.id === known)) {
         selected = known;
         renderOptions();
       }

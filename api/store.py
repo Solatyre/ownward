@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterator
 
-from api.teaching import build_learning_delta
+from api.teaching import build_learning_delta, study_card_for
 
 DEFAULT_DB_PATH = Path(__file__).resolve().parent / "data" / "vivaprep.sqlite3"
 
@@ -584,6 +584,8 @@ class VivaStore:
         initial_raw = row["initial_rubric_scores_json"]
         baseline_raw = row["redefense_baseline_json"]
         baseline = json.loads(baseline_raw) if baseline_raw else None
+        analysis = json.loads(row["analysis_json"] or "{}")
+        assignment = self.get_assignment(row["assignment_id"])
         return {
             "id": row["id"],
             "assignment_id": row["assignment_id"],
@@ -598,7 +600,7 @@ class VivaStore:
             "authorship_confidence": row["authorship_confidence"],
             "rubric_scores": rubric_scores,
             "overall_score": overall,
-            "analysis": json.loads(row["analysis_json"] or "{}"),
+            "analysis": analysis,
             "focus_lines": json.loads(row["focus_lines_json"] or "[1, 1]"),
             "messages": messages,
             "dossier": json.loads(row["dossier_json"]) if row["dossier_json"] else None,
@@ -608,7 +610,8 @@ class VivaStore:
             "updated_at": row["updated_at"],
             # Teaching -> Learning -> Assessment (additive; derived from persisted state).
             "initial_rubric_scores": json.loads(initial_raw) if initial_raw else dict(rubric_scores),
-            "micro_study_card": baseline["card"] if baseline else None,
+            # Saved card once a baseline exists; otherwise a non-persisted preview of the weakest criterion.
+            "micro_study_card": study_card_for(assignment, rubric_scores, analysis, baseline),
             "learning_delta": build_learning_delta(baseline, rubric_scores, messages),
         }
 

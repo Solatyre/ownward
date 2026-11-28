@@ -28,7 +28,7 @@
 
 ## 0:45–1:15 — Safety and lecturer authority
 
-**Do:** Click **Test Prompt Injection**; it submits immediately. Show the blocked result. Click **Vague / Copy-Pasted Answer** three times, waiting for each response. Open **Lecturer HITL** when the session pauses. Enter: “Ask them to trace low and high on a one-element list where the key is missing.” Select **Supportive Scaffold**, **Resume Live Viva**, then **Return to Live Viva**.
+**Do:** Click **Test Prompt Injection**; it submits immediately. Show the blocked result. Click **Vague / Copy-Pasted Answer** three times, waiting for each response. When the session pauses, open **Lecturer Review**, select the student under **Who needs help?**, and click **Add guidance**. Enter: “Ask them to trace low and high on a one-element list where the key is missing.” Select **Supportive Scaffold**, click **Resume Live Viva**, then **Return to Live Viva**.
 
 **Say:** “The override attempt is blocked in Python. Repeated difficulty prompts support, then a human checkpoint. The lecturer sees the transcript and agent trace, adds a coaching cue, and resumes this same session. The lecturer stays in control.”
 
@@ -48,7 +48,7 @@
 
 ## 2:15–3:00 — Evidence, class view and reset
 
-**Do:** Show the **University Assessment & Authorship Report** with its quoted evidence and learning delta. Point to **Advisory Only — Human Lecturer Retains Final Grading Authority**. Click **Download Markdown Dossier**; indicate **Print Report** without opening the print dialog. Open **Lecturer HITL** and scroll to **Cohort Analytics: Next-Lecture Focus**: the criteria averages by assignment and the top struggling criteria, with the recommended next-lecture focus. Then click the **AI Engine** pill in the top bar: the engine dialog opens. Show that the key field is empty and the key is held in memory only, and that the local engine is selected. Do not enter a real key and do not apply a cloud engine on stage. Run the eight-case suite in **Evals & Telemetry** and show the actual result. Use **Reset Demo** after the download.
+**Do:** Show the **University Assessment & Authorship Report** with its quoted evidence and learning delta. Point to **Advisory Only — Human Lecturer Retains Final Grading Authority**. Click **Download Markdown Dossier**; indicate **Print Report** without opening the print dialog. Open **Lecturer Review** and show the **Class summary** (criteria averages by assignment and the top struggling criteria), then **What should I teach next?** for the recommended next-lecture focus. Then click the **AI Engine** pill in the top bar: the engine dialog opens. Show that the key field is empty and the key is held in memory only, and that the local engine is selected. Do not enter a real key and do not apply a cloud engine on stage. Run the eight-case suite in **Evals & Telemetry** and show the actual result. Use **Reset Demo** after the download.
 
 **Say:** “The outcome is a reviewable report with the student's own words beside each judgement. The class heatmap points lecturers to where a cohort struggled. A keyed cloud engine would stay in memory only, and this demo does not call a paid service. The eight checks test security and workflow. A university pilot would separately measure usefulness, workload and learning. We are ready to test that with teaching staff.”
 
