@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "vivaprep-blackboard-mcp": {
+      "command": "python",
+      "args": [
+        "-m",
+        "mcp.blackboard_mcp"
+      ],
+      "env": {
+        "PYTHONUNBUFFERED": "1"
+      }
+    }
+  }
+}
