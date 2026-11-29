@@ -104,7 +104,22 @@ h1, h2, h3, h4, .brand-name, .card-title, .dossier-title {
 .tablist {
   display: flex;
   align-items: center;
-  gap: 4px;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+}
+.footer-a11y {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+@media (max-width: 520px) {
+  .topbar-row { padding: 8px 12px; gap: 8px; }
+  .workspace-main { padding: 14px 12px 24px; }
+  .tab-btn { padding: 6px 8px !important; font-size: 0.78rem !important; }
+  .tab-btn[aria-selected="true"]::after { bottom: -2px; }
+  .launch-title { font-size: 1.45rem; }
+  .launch-card { padding: 16px; }
 }
 .tab-btn {
   border: 0 !important;
