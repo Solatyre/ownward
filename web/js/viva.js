@@ -1588,34 +1588,24 @@ export function createVivaView(root, ctx) {
     const composerLocked =
       !state.viva || state.streamingActive || state.busy || isPaused || (isCompleted && !state.practiceActive);
 
-    // Left Column: Submission & Rubric Inspector
-    const leftCol = h(
-      'div',
-      { class: 'stack' },
-      h(
-        'div',
-        { class: 'card card--elevated stack' },
-        h(
-          'div',
-          { class: 'card-header' },
-          h(
-            'div',
-            null,
-            h('h2', { class: 'card-title' }, 'Submission'),
-            h('p', { class: 'card-subtitle' }, 'Select an assignment and review your work before starting')
-          ),
-          assignment ? chip(assignment.course_code || 'COURSE', 'indigo') : null
+    // Calm, single-column focused launch screen before a viva starts (zero visual overload!)
+    if (!vivaActive) {
+      const launchCard = h(
+        'section',
+        { class: 'viva-launch' },
+        h('div', { class: 'viva-launch-head' },
+          assignment ? h('span', { class: 'launch-eyebrow' }, `${assignment.course_code || 'COURSE'} · ORAL VIVA PRACTICE`) : null,
+          h('h2', { class: 'launch-title' }, 'Explain your work in your own words.'),
+          h('p', { class: 'launch-sub' }, 'Short, calm 1-on-1 practice on your submission. Speak using your local mic or type — your lecturer always keeps final say.')
         ),
-        h(
-          'div',
-          { class: 'row' },
-          h(
-            'div',
-            { class: 'field', style: { flex: '2 1 210px' } },
-            h('label', { class: 'field-label', for: 'viva-assignment-select' }, 'Course Assignment'),
-            h(
-              'select',
-              {
+        state.errorMsg
+          ? h('div', { class: 'banner banner--rose', role: 'alert' }, h('div', null, h('p', { class: 'banner-body' }, state.errorMsg)))
+          : null,
+        h('div', { class: 'card launch-card stack' },
+          h('div', { class: 'launch-fields' },
+            h('div', { class: 'field' },
+              h('label', { class: 'field-label', for: 'viva-assignment-select' }, 'Assignment'),
+              h('select', {
                 id: 'viva-assignment-select',
                 class: 'select',
                 value: state.selectedAssignmentId,
@@ -1629,114 +1619,92 @@ export function createVivaView(root, ctx) {
                   render();
                 },
               },
-              state.assignments.length > 0
-                ? state.assignments.map((a) =>
-                    h(
-                      'option',
-                      { value: a.id, selected: String(a.id) === String(state.selectedAssignmentId) },
-                      `[${a.course_code || 'MOD'}] ${a.title}`
+                state.assignments.length > 0
+                  ? state.assignments.map((a) =>
+                      h('option', { value: a.id, selected: String(a.id) === String(state.selectedAssignmentId) },
+                        `[${a.course_code || 'MOD'}] ${a.title}`)
                     )
-                  )
-                : h('option', { value: '' }, 'Loading assignments…')
+                  : h('option', { value: '' }, 'Loading assignments…')
+              )
+            ),
+            h('div', { class: 'field' },
+              h('label', { class: 'field-label', for: 'viva-student-name' }, 'Your name'),
+              h('input', {
+                id: 'viva-student-name',
+                class: 'input',
+                type: 'text',
+                value: state.studentName,
+                placeholder: 'e.g. Alex Chen',
+                onInput: (e) => { state.studentName = e.target.value; },
+              })
             )
           ),
-          h(
-            'div',
-            { class: 'field', style: { flex: '1 1 130px' } },
-            h('label', { class: 'field-label', for: 'viva-student-name' }, 'Student Name'),
-            h('input', {
-              id: 'viva-student-name',
-              type: 'text',
-              class: 'input',
-              value: state.studentName,
-              placeholder: 'e.g. Alex Chen',
-              onInput: (e) => {
-                state.studentName = e.target.value;
-              },
-            })
+          h('details', { class: 'launch-sub-details' },
+            h('summary', null,
+              `Review or upload your submission (${state.submissionFilename || (assignment && assignment.type === 'essay' ? 'essay' : 'submission.py')})`
+            ),
+            h('div', { style: { marginTop: '12px' } }, buildSubmissionViewer(assignment))
+          ),
+          h('div', { class: 'launch-cta-row' },
+            h('button', {
+              type: 'button',
+              class: 'btn btn--primary launch-cta',
+              disabled: state.busy || state.assignments.length === 0,
+              onClick: startViva,
+            }, state.busy ? 'Preparing viva…' : 'Start Live Viva'),
+            h('label', { class: 'demo-session-option' },
+              h('input', {
+                id: 'viva-demo-mode',
+                type: 'checkbox',
+                checked: state.demoMode,
+                onChange: (event) => { state.demoMode = event.target.checked; },
+              }),
+              'Practice run')
           )
-        ),
-        state.viva || state.focusLines.length > 0
-          ? h(
-              'div',
-              { class: 'row row--between' },
-              h(
-                'div',
-                { class: 'row' },
-                state.viva
-                  ? h(
-                      'button',
-                      {
-                        type: 'button',
-                        class: 'btn btn--sm',
-                        disabled: state.busy || state.assignments.length === 0,
-                        onClick: startViva,
-                      },
-                      'Restart Viva'
-                    )
-                  : null
-              ),
-              state.focusLines.length > 0
-                ? chip(`Examiner Focus: Line ${state.focusLines.join(', ')}`, 'amber')
-                : null
-            )
-          : null,
-        buildSubmissionViewer(assignment),
-        h('label', { class: 'demo-session-option' },
-          h('input', { id: 'viva-demo-mode', type: 'checkbox', checked: state.demoMode,
-            disabled: Boolean(state.viva), onChange: (event) => { state.demoMode = event.target.checked; } }),
-          'Practice run (cleared when you click Reset)')
-      ),
-      buildRubricCard(assignment)
-    );
+        )
+      );
+      append(root, launchCard);
+      return;
+    }
 
-    // Right Column: Interactive Streaming Oral Viva
-    const rightCol = h(
+    // Active Viva: Clean 2-pane focus workspace (code/essay on left, conversation on right)
+    const leftCol = h(
       'div',
       { class: 'stack' },
-      // 5-Stage Dynamic Mode Stepper (revealed once the viva is active)
-      reveal(vivaActive, revealEnter, h(
+      h(
         'div',
-        { class: 'card stack stepper-card' },
+        { class: 'card card--elevated stack' },
         h(
           'div',
           { class: 'card-header' },
           h(
             'div',
             null,
-            h('h2', { class: 'card-title' }, 'How the examiner adapts'),
-            h('p', { class: 'card-subtitle' }, 'Difficulty adjusts automatically based on how clearly the student explains their work')
+            h('h2', { class: 'card-title' }, 'Your submission'),
+            h('p', { class: 'card-subtitle' }, `${state.studentName} · ${assignment ? assignment.course_code : 'Viva'}`)
           ),
-          state.viva
-            ? chip(
-                isPaused ? 'PAUSED · HITL' : isCompleted ? 'COMPLETED' : `ACTIVE · ${modeLabel(state.activeMode)}`,
-                isPaused ? 'amber' : isCompleted ? 'emerald' : 'indigo'
-              )
-            : chip('Standby', '')
+          h('div', { class: 'row' },
+            state.focusLines.length > 0 ? chip(`Line ${state.focusLines.join(', ')}`, 'amber') : null,
+            h('button', {
+              type: 'button',
+              class: 'btn btn--sm btn--ghost',
+              disabled: state.busy || state.streamingActive,
+              onClick: startViva,
+            }, 'Restart')
+          )
         ),
-        h(
-          'ol',
-          {
-            class: 'mode-stepper',
-            style: { listStyle: 'none', margin: '0', padding: '0' },
-            'aria-label': '5-stage viva mode progression',
-          },
-          MODE_STAGES.map((stage) => {
-            const active = state.activeMode === stage.id || (isPaused && stage.id === 'lecturer_hitl');
-            const visited = state.visitedModes.has(stage.id);
-            return h(
-              'li',
-              {
-                class: `mode-step ${stage.cls} ${active ? 'mode-step--active' : ''} ${visited ? 'mode-step--visited' : ''}`,
-                'aria-current': active ? 'step' : null,
-              },
-              h('span', { class: 'mode-step-num' }, `Stage ${stage.num}`),
-              h('span', { class: 'mode-step-label' }, stage.label)
-            );
-          })
-        )
-      )),
+        buildSubmissionViewer(assignment)
+      ),
+      h('details', { class: 'quiet-drawer' },
+        h('summary', null, `Rubric progress · ${clampPct(state.authorshipConfidence)}%`),
+        h('div', { style: { marginTop: '10px' } }, buildRubricCard(assignment))
+      )
+    );
 
+    // Right Column: Focused Conversation First
+    const rightCol = h(
+      'div',
+      { class: 'stack' },
       // HITL Checkpoint Banner
       isPaused
         ? h(
@@ -1745,11 +1713,11 @@ export function createVivaView(root, ctx) {
             h(
               'div',
               null,
-              h('p', { class: 'banner-title' }, 'Lecturer Human-in-the-Loop (HITL) Checkpoint Active'),
+              h('p', { class: 'banner-title' }, 'Paused for your lecturer'),
               h(
                 'p',
                 { class: 'banner-body' },
-                `Viva paused safely (Reason: ${state.viva.pause_reason || 'circular_impasse'}). Review the 4-agent trace and inject custom coaching or override mode to resume.`
+                'A lecturer can review your transcript, add a hint, and resume this exact session.'
               )
             ),
             h(
@@ -1761,7 +1729,7 @@ export function createVivaView(root, ctx) {
                   ctx.navigateTo('lecturer', { reviewId: state.viva && state.viva.review_id });
                 },
               },
-              'Open in Lecturer HITL Console →'
+              'Open in Lecturer Desk →'
             )
           )
         : null,
@@ -1782,7 +1750,7 @@ export function createVivaView(root, ctx) {
           )
         : null,
 
-      // Conversation Card
+      // Conversation Card (always front & center!)
       h(
         'div',
         { class: 'card card--elevated stack viva-chat-card' },
@@ -1793,7 +1761,7 @@ export function createVivaView(root, ctx) {
             'div',
             null,
             h('h2', { class: 'card-title' }, assignment ? assignment.title : 'Oral Viva'),
-            h('p', { class: 'card-subtitle' }, state.viva ? `In session · ${modeLabel(state.activeMode)}` : 'Practice defense · Speak or write in your own words')
+            h('p', { class: 'card-subtitle' }, isPaused ? 'Paused · waiting for lecturer' : isCompleted ? 'Completed' : modeLabel(state.activeMode))
           ),
           state.viva && (!isCompleted || state.practiceActive)
             ? h(
@@ -2044,11 +2012,16 @@ export function createVivaView(root, ctx) {
       // Dossier Card if completed
       buildDossierCard(),
 
-      // Micro-Study Lab (below conversation so live oral defense stays above the fold)
-      reveal(vivaActive, revealEnter, buildStudyLabCard(isPaused), { id: 'study-lab-reveal' }),
+      // Micro-Study Lab (shown after completion or practice)
+      (isCompleted || state.practiceActive || state.learningDelta.length > 0)
+        ? reveal(vivaActive, revealEnter, buildStudyLabCard(isPaused), { id: 'study-lab-reveal' })
+        : null,
 
-      // 4-Agent Glass-Box Pipeline Host
-      h('div', { id: 'viva-pipeline-host', class: `reveal${revealEnter ? ' reveal--enter' : ''}`, 'data-open': vivaActive ? 'true' : 'false' }, buildPipelineCard())
+      // Quiet expandable technical details (4-agent pipeline + adaptation stages) for judges/lecturers
+      h('details', { class: 'quiet-drawer' },
+        h('summary', null, 'Behind the scenes · 4-agent safety & adaptation trace'),
+        h('div', { id: 'viva-pipeline-host', style: { marginTop: '10px' } }, buildPipelineCard())
+      )
     );
 
     append(root, h('div', { class: 'viva-grid' }, leftCol, rightCol));

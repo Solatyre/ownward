@@ -460,3 +460,112 @@ h1, h2, h3, h4, .brand-name, .card-title, .dossier-title {
   color: var(--text-secondary);
   flex: 1 1 auto;
 }
+
+/* ---- Calm single-column progressive launch screen (zero visual overload) ---- */
+.viva-launch {
+  max-width: 600px;
+  margin: 44px auto 56px;
+  display: grid;
+  gap: 24px;
+}
+.viva-launch-head {
+  text-align: center;
+  display: grid;
+  gap: 10px;
+}
+.launch-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.launch-title {
+  margin: 0;
+  font-size: 1.9rem;
+  line-height: 1.18;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+}
+.launch-sub {
+  margin: 0 auto;
+  max-width: 48ch;
+  font-size: 0.96rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+.launch-card {
+  padding: 24px;
+  gap: 18px;
+}
+.launch-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 12px;
+}
+@media (max-width: 600px) {
+  .launch-fields { grid-template-columns: minmax(0, 1fr); }
+}
+.launch-sub-details {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 12px;
+}
+.launch-sub-details summary {
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.launch-cta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+.launch-cta {
+  padding: 11px 22px !important;
+  font-size: 0.92rem !important;
+  font-weight: 600 !important;
+}
+
+/* Quiet disclosure drawers in active viva */
+.quiet-drawer {
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--bg-surface);
+  padding: 10px 14px;
+}
+.quiet-drawer summary {
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+/* Quiet footer bar */
+.footer-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.footer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+.footer-note {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}

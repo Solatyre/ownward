@@ -18,7 +18,7 @@
         <div class="tb-brand-nav">
           <div class="brand-cluster">
             <div class="brand-emblem" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <svg width="22" height="22" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <rect x="1.5" y="1.5" width="25" height="25" rx="6" fill="currentColor"/>
                 <path d="M8.5 9.5L14 19.5L19.5 9.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
@@ -45,26 +45,11 @@
           </nav>
         </div>
 
-        <div class="status-cluster" aria-label="Workspace controls">
+        <div class="status-cluster" aria-label="View mode">
           <div class="role-switcher" role="group" aria-label="Choose your view">
             <button type="button" class="role-btn is-active" id="role-btn-student" data-role-pick="student" aria-pressed="true">Student</button>
             <button type="button" class="role-btn" id="role-btn-lecturer" data-role-pick="lecturer" aria-pressed="false">Lecturer</button>
           </div>
-
-          <button type="button" class="status-pill status-pill--action" id="pill-engine" title="Inspect or change the AI engine" aria-haspopup="dialog" aria-controls="engine-dialog">
-            <span class="status-dot status-dot--live" aria-hidden="true"></span>
-            <strong id="status-engine-text">Local Engine</strong>
-          </button>
-
-          <select id="theme-select" class="a11y-select" aria-label="Select colour theme" title="Display theme">
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-            <option value="contrast">High Contrast</option>
-            <option value="warm">Dyslexia Paper</option>
-          </select>
-
-          <button type="button" class="btn btn--sm btn--ghost" id="btn-reset-demo" title="Clear booth demo sessions and return to a fresh setup">Reset</button>
-
           <span class="sr-only" id="pill-mcp"><strong id="status-mcp-text">Ready</strong></span>
         </div>
       </div>
@@ -80,14 +65,27 @@
 
     <footer class="app-footer" role="contentinfo">
       <div class="footer-inner">
-        <span>Advisory practice tool · Final grading authority stays with your lecturer · Local-first, zero external CDNs.</span>
-        <div class="footer-a11y" role="region" aria-label="Reading and focus preferences">
-          <button type="button" class="a11y-toggle" id="btn-focus-mode" aria-pressed="false" title="Reduce visual distractions during oral defense">Focus Mode</button>
+        <div class="footer-left">
+          <button type="button" class="footer-pill" id="pill-engine" title="Inspect or change the AI engine" aria-haspopup="dialog" aria-controls="engine-dialog">
+            <span class="status-dot status-dot--live" aria-hidden="true"></span>
+            <strong id="status-engine-text">Local Engine</strong>
+          </button>
+          <span class="footer-note">Advisory practice tool · Final grading authority stays with your lecturer</span>
+        </div>
+        <div class="footer-a11y" role="region" aria-label="Display preferences">
+          <select id="theme-select" class="a11y-select" aria-label="Select colour theme" title="Display theme">
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+            <option value="contrast">High Contrast</option>
+            <option value="warm">Dyslexia Paper</option>
+          </select>
+          <button type="button" class="a11y-toggle" id="btn-focus-mode" aria-pressed="false" title="Reduce visual distractions during oral defense">Focus</button>
           <div class="font-scale-group" role="group" aria-label="Text size controls">
             <button type="button" class="a11y-icon-btn" id="btn-font-dec" aria-label="Decrease text size">A-</button>
             <button type="button" class="a11y-icon-btn" id="btn-font-reset" aria-label="Reset text size">100%</button>
             <button type="button" class="a11y-icon-btn" id="btn-font-inc" aria-label="Increase text size">A+</button>
           </div>
+          <button type="button" class="btn btn--sm btn--ghost" id="btn-reset-demo" title="Clear practice sessions and start fresh">Reset</button>
         </div>
       </div>
     </footer>
