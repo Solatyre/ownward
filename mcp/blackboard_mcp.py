@@ -40,7 +40,7 @@ MCP_PROTOCOL_VERSION = "2024-11-05"
 MCP_SERVER_INFO = {
     "name": "vivaprep-blackboard-mcp",
     "version": "1.0.0",
-    "title": "VivaPrep AI Blackboard Learn MCP Server",
+    "title": "Ownward Blackboard Learn MCP Server",
 }
 
 MAX_UPLOAD_BYTES = 256 * 1024  # 256 KB hard cap
@@ -757,7 +757,7 @@ _RAW_SANDBOX_COURSES: dict[str, dict[str, Any]] = {
 
 
 def _build_clean_pack_from_raw(raw: dict[str, Any], source: str) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Sanitize raw Blackboard notes/comments and build a clean VivaPrep assignment pack."""
+    """Sanitize raw Blackboard notes/comments and build a clean Ownward assignment pack."""
     clean_notes: list[dict[str, str]] = []
     details: list[dict[str, Any]] = []
     checked = 0
@@ -1785,7 +1785,7 @@ def blackboard_extract_viva_pack(
     bearer_token: str = "",
     institution: str = "sheffield",
 ) -> dict[str, Any]:
-    """Extract a clean VivaPrep assignment pack and run the Python prompt-injection sanitizer."""
+    """Extract a clean Ownward assignment pack and run the Python prompt-injection sanitizer."""
     mode = (source or "sandbox").strip().lower()
     inst = get_institution(institution)
     if mode == "upload" or (not course_id and (raw_content or content_base64)):
@@ -1928,7 +1928,7 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
     {
         "name": "blackboard_extract_viva_pack",
         "description": (
-            "Extract a clean VivaPrep AI assignment pack (rubric, lecture notes, submission) from "
+            "Extract a clean Ownward assignment pack (rubric, lecture notes, submission) from "
             "Blackboard sandbox, local export (.html/.md/.txt/.py/.zip/.imscc), or live REST API, "
             "and run the Python prompt-injection sanitizer across all raw notes and comments."
         ),

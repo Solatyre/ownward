@@ -1,4 +1,4 @@
-# VivaPrep AI — Swarm Rules & Architecture Contract
+# Ownward — Swarm Rules & Architecture Contract
 
 ## Project Root & Live URL
 - Root: `C:/Users/genie/Desktop/Projects/vivaprep-ai`

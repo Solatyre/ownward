@@ -1,4 +1,4 @@
-"""Real Python AST + JS/Essay structural analyzer and defense evaluator for VivaPrep AI.
+"""Real Python AST + JS/Essay structural analyzer and defense evaluator for Ownward.
 
 Inspects the student's actual submitted code or essay to extract concrete functions, loops,
 conditionals, line ranges, edge-case hazards, and essay claims — then evaluates each student

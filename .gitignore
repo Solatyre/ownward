@@ -16,3 +16,7 @@ dist/
 coordinator/
 CLAUDE.md
 tests/artifacts/
+
+# Local agent installations and working markers
+.agents/
+web/.taste-ready-*

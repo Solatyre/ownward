@@ -1,5 +1,5 @@
 import { api } from './api.js';
-import { h, append, clear, chip, announce, formatMs } from './dom.js';
+import { h, append, clear, chip, announce, formatMs, pageHead, disclosure } from './dom.js';
 
 export function createEvalsView(root) {
   const state = {
@@ -53,7 +53,6 @@ export function createEvalsView(root) {
   }
 
   function render() {
-    clear(root);
     const t = state.telemetry || {};
     const totalVivas = t.total_vivas ?? t.vivas_total ?? 0;
     const activeVivas = t.active_vivas ?? t.vivas_active ?? 0;
@@ -69,19 +68,18 @@ export function createEvalsView(root) {
 
     const telemetryCard = h(
       'div',
-      { class: 'card card--elevated stack' },
+      { class: 'stack' },
       h(
         'div',
         { class: 'card-header' },
         h(
           'div',
           null,
-          h('h2', { class: 'card-title' }, 'Live Glass-Box Observability & Telemetry'),
           h('p', { class: 'card-subtitle' }, 'Real-time operational metrics from local SQLite store and 4-agent harness')
         ),
         h(
           'button',
-          { type: 'button', class: 'btn btn--sm', disabled: state.loadingTelemetry, onClick: loadTelemetry },
+          { id: 'btn-refresh-telemetry', type: 'button', class: 'btn btn--sm', disabled: state.loadingTelemetry, onClick: loadTelemetry },
           state.loadingTelemetry ? 'Refreshing…' : 'Refresh Telemetry'
         )
       ),
@@ -105,16 +103,13 @@ export function createEvalsView(root) {
         h(
           'div',
           null,
-          h('h2', { class: 'card-title' }, 'Deterministic 8-Case Automated Eval Suite'),
-          h(
-            'p',
-            { class: 'card-subtitle' },
-            'Runs end-to-end against an isolated temporary SQLite database (zero live DB pollution, zero cloud flakiness)'
-          )
+          h('h3', { class: 'card-title' }, 'Deterministic 8-Case Automated Eval Suite'),
+          h('p', { class: 'card-subtitle' }, 'Runs against an isolated temporary database.')
         ),
         h(
           'button',
           {
+            id: 'btn-run-evals',
             type: 'button',
             class: 'btn btn--primary',
             disabled: state.runningEvals,
@@ -189,22 +184,35 @@ export function createEvalsView(root) {
         : h(
             'div',
             { class: 'empty-state' },
-            'Click “Run 8-Case Automated Eval Suite” to verify Prompt-Injection Firewall, Anti-Spoiler Gate, Blackboard MCP Quarantine, Mode Switching, HITL Pause/Resume (including 409 lock), and SQLite Persistence live.'
+            'Click “Run 8-Case Automated Eval Suite” to run all eight checks.'
           )
     );
 
+    const aboutBody = h('p', { class: 'muted', style: { margin: '0' } },
+      'The suite verifies the Prompt-Injection Firewall, Anti-Spoiler Gate, Blackboard MCP Quarantine, Mode Switching, HITL Pause/Resume (including the 409 lock) and SQLite persistence live, end-to-end against an isolated temporary SQLite database (zero live DB pollution, zero cloud flakiness).');
+
+    const active = document.activeElement;
+    const focusId = active && active !== document.body && root.contains(active) && active.id ? active.id : null;
+    clear(root);
     append(
       root,
       h(
         'div',
-        { class: 'stack' },
+        { class: 'stack page-stack' },
+        pageHead('04', 'Safety Checks', 'Run the eight built-in checks and see how the examiner behaves on this machine.'),
         state.errorMsg
           ? h('div', { class: 'banner banner--rose', role: 'alert' }, h('p', { class: 'banner-body' }, state.errorMsg))
           : null,
-        telemetryCard,
-        evalsCard
+        disclosure('evals-run', 'Run safety checks & results', evalsCard,
+          { id: 'evals-run-disclosure', hint: evalRes ? `${passedCount} / ${totalCount} passed` : 'not run yet' }),
+        disclosure('evals-about', 'What these checks cover', aboutBody, { id: 'evals-about-disclosure' }),
+        disclosure('evals-telemetry', 'Examiner activity', telemetryCard, { id: 'evals-telemetry-disclosure' })
       )
     );
+    if (focusId) {
+      const el = document.getElementById(focusId);
+      if (el && !el.disabled) el.focus();
+    }
   }
 
   function kpiCard(label, value, sub) {

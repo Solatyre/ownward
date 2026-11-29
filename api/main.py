@@ -1,4 +1,4 @@
-"""FastAPI application for VivaPrep AI — Glass-Box Multi-Agent Oral & Code-Defense Examiner.
+"""FastAPI application for Ownward — Glass-Box Multi-Agent Oral & Code-Defense Examiner.
 
 Serves the static frontend from `web/` at `/` on port 8005 and exposes all REST, SSE,
 Lecturer HITL, Blackboard Learn MCP bridge, telemetry, and automated eval endpoints.
@@ -35,7 +35,7 @@ store = VivaStore()
 orchestrator = VivaOrchestrator(store)
 
 app = FastAPI(
-    title="VivaPrep AI",
+    title="Ownward",
     description="Glass-Box Multi-Agent Oral & Code-Defense Viva Examiner with Blackboard Learn MCP",
     version="1.0.0",
 )
@@ -143,7 +143,7 @@ def api_health() -> dict[str, Any]:
     mcp_mod = _load_mcp_module()
     return {
         "status": "ok",
-        "app": "VivaPrep AI",
+        "app": "Ownward",
         "ai_engine": eng["ai_engine"],
         "active_provider": eng["active_provider"],
         "active_model": eng["active_model"],
@@ -728,7 +728,7 @@ def serve_index():
     index_path = WEB_DIR / "index.html"
     if index_path.is_file():
         return FileResponse(str(index_path))
-    return JSONResponse({"app": "VivaPrep AI", "status": "ok", "note": "web/index.html not yet built"})
+    return JSONResponse({"app": "Ownward", "status": "ok", "note": "web/index.html not yet built"})
 
 
 if WEB_DIR.is_dir():

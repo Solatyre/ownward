@@ -1,4 +1,4 @@
-"""VivaPrep AI Blackboard Learn MCP Server package (`vivaprep-blackboard-mcp`)."""
+"""Ownward Blackboard Learn MCP Server package (`vivaprep-blackboard-mcp`)."""
 
 from importlib import import_module
 

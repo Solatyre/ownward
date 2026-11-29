@@ -57,6 +57,46 @@ export function h(tag, attrs = null, ...children) {
   return el;
 }
 
+const disclosureState = new Map();
+
+/**
+ * Native <details class="page-disclosure"> whose open state survives re-renders.
+ * `autoOpen` forces it open (required interventions, errors) and records that.
+ */
+export function disclosure(key, summary, children, { open = false, autoOpen = false, id = null, hint = null, class: cls = '' } = {}) {
+  if (autoOpen) disclosureState.set(key, true);
+  const isOpen = disclosureState.has(key) ? disclosureState.get(key) : open;
+  const descriptions = {
+    'lec-summary': 'A snapshot of practice sessions and progress.',
+    'lec-assessments': 'Find a student, check their progress and open their work.',
+    'lec-queue': 'Support students who need a lecturer to step in.',
+    'lec-review': 'Read the evidence and give the student guidance.',
+    'lec-insights': 'See which topics your class needs help with.',
+    'bb-setup': 'Choose the university you want to connect.',
+    'bb-source': 'Choose a course or upload an exported submission.',
+    'evals-run': 'Check the examiner against eight safety scenarios.',
+    'evals-about': 'Understand what is tested and why.',
+    'evals-telemetry': 'Inspect model responses and timing.'
+  };
+  const description = descriptions[key];
+  const el = h('details', { class: `page-disclosure ${cls}`.trim(), id, open: isOpen, dataset: { disclosure: key } },
+    h('summary', null, h('span', { class: 'disclosure-label' }, h('span', { class: 'disclosure-title' }, summary), description ? h('span', { class: 'disclosure-description' }, description) : null), hint ? h('span', { class: 'page-disclosure-hint' }, hint) : null),
+    h('div', { class: 'page-disclosure-body' }, children)
+  );
+  // Ignore toggles from detached/replaced elements (queued by construction) so a stale
+  // render can never overwrite the saved open state; only live user toggles persist.
+  el.addEventListener('toggle', () => {
+    if (el.isConnected) disclosureState.set(key, el.open);
+  });
+  return el;
+}
+
+export function setDisclosureOpen(key, open = true) {
+  disclosureState.set(key, Boolean(open));
+  const el = document.querySelector(`details[data-disclosure="${key}"]`);
+  if (el) el.open = Boolean(open);
+}
+
 export function clear(node) {
   if (!node) return;
   while (node.firstChild) {
@@ -85,6 +125,39 @@ export function inlineText(value) {
 export function chip(label, tone = '') {
   const cls = tone ? `chip chip--${tone}` : 'chip';
   return h('span', { class: cls }, label);
+}
+
+/** Consistent page header: bold sans title and a one-line description. First argument is unused (legacy). */
+export function pageHead(_legacy, title, description, headingId) {
+  return h('header', { class: 'page-head' },
+    h('h2', { class: 'page-title', id: headingId || null }, title),
+    description ? h('p', { class: 'page-desc' }, description) : null
+  );
+}
+
+const ICON_PATHS = {
+  file: ['M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z', 'M14 3v5h5', 'M9 13h6', 'M9 17h6'],
+  check: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'm8.5 12.3 2.5 2.5 4.5-5'],
+  flag: ['M5 21V4', 'M5 4h12l-2 4 2 4H5'],
+  clock: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 7v5l3 2'],
+  search: ['M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z', 'm20 20-4-4'],
+};
+
+/** Inline stroke icon built with createElementNS (static path data only). */
+export function icon(name, size = 18) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  for (const [k, v] of Object.entries({
+    width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
+    'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+    'aria-hidden': 'true', focusable: 'false', class: 'icon',
+  })) svg.setAttribute(k, String(v));
+  for (const d of ICON_PATHS[name] || []) {
+    const p = document.createElementNS(ns, 'path');
+    p.setAttribute('d', d);
+    svg.appendChild(p);
+  }
+  return svg;
 }
 
 export function announce(message) {

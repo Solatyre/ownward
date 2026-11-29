@@ -1,1 +1,1 @@
-"""VivaPrep AI regression suite (owned by the tester worker)."""
+"""Ownward regression suite (owned by the tester worker)."""

@@ -1,8 +1,10 @@
-# VivaPrep AI — Glass-Box Multi-Agent Oral & Code-Defense Viva Examiner
+# Ownward — Coursework practice with lecturer oversight
 
-**VivaPrep AI** scales 1-on-1 oral and code-defense vivas for post-GenAI universities using a **4-agent glass-box architecture**, a standalone **Blackboard Learn MCP Server (`vivaprep-blackboard-mcp`)**, programmatic **Python code guardrails**, **WCAG 2.2 AA voice-enabled accessibility**, and atomic **Lecturer Human-in-the-Loop (HITL)** Pause-Override-Resume control.
+**Ownward** helps students explain their own code or essays, practise weak areas and receive lecturer guidance. Questions use the submitted work and rubric; lecturers review the student’s responses and retain the final assessment decision.
 
-> Built for **Reply "AI on Campus UK" (Levels 1, 2 & 3)** · **OpenAI Everyday Access** · **SWICS Inclusive Hack** · **TechVision Most Unique Tech Stack**.
+> Built for **Reply — AI on Campus UK**: submission-grounded practice, targeted learning support and lecturer-led review.
+
+**Judge walkthrough:** [three-minute demo plan](pitch/demo-plan.md) · [presenter cue card](pitch/demo-cue-card.md) · [Reply alignment and evidence](pitch/reply-track.md).
 
 ---
 
@@ -19,7 +21,7 @@
 # 1. Install Python dependencies (first time only)
 python -m pip install -r api\requirements.txt
 
-# 2. Launch VivaPrep AI on http://127.0.0.1:8005
+# 2. Launch Ownward on http://127.0.0.1:8005
 .\run.ps1
 ```
 
@@ -28,11 +30,11 @@ Open the offline 7-slide pitch deck at [`pitch/slides.html`](pitch/slides.html) 
 
 ---
 
-![Live Viva workspace in VivaPrep AI](vivaprep-viva.png)
+![Live Viva workspace in Ownward](docs/screenshots/ownward-student.png)
 
 ## Judge-Ready Walkthrough
 
-Follow [the three-minute demo](pitch/demo-script.md): **University / Institution → Blackboard sandbox extract and quarantine → Live Viva → Devil’s Advocate → Lecturer Review (review student → Add guidance → Resume Live Viva) → Finish & Generate Dossier → Re-Defend Weakest Criterion → Re-generate Dossier with learning delta → Lecturer Review → Class summary → Evals & Telemetry**.
+Follow [the three-minute demo plan](pitch/demo-plan.md): **start a practice viva → explain the submission → receive a follow-up → practise a weak criterion → review the evidence in Lecturer Desk**. See the [presenter cue card](pitch/demo-cue-card.md) for timings.
 
 - **Readable examiner turns:** safe DOM formatting for inline code and emphasis, with rubric and line citations kept separate from the spoken question.
 - **Executive report:** the **University Assessment & Authorship Report** shows an advisory verdict, strengths, gaps and rubric evidence quoted from student turns. Use **Print Report** or **Download Markdown Dossier**. The human lecturer retains final grading authority; heuristic scores do not establish authorship or misconduct.
@@ -58,7 +60,7 @@ The UK institution selector provides configuration choices, not university endor
 
 ## Optional Cloud LLM Setup (`.env`)
 
-VivaPrep AI uses a resilient **3-Tier AI Engine** (`api/llm.py`):
+Ownward uses a resilient **3-Tier AI Engine** (`api/llm.py`):
 
 1. **Tier 1 — Cloud API (auto-enabled if configured):** Copy `.env.example` to `.env` and set **any one** key:
    ```env
@@ -133,7 +135,7 @@ flowchart TD
 |---|---|
 | `blackboard_list_courses` | Lists available courses across `sandbox` (`COM1001`, `COM2008`, `EEE118`, `LAW204`) or `live_rest`. |
 | `blackboard_fetch_assignment` | Fetches raw assignment sheet, grading rubric criteria, lecture notes, and sample submission. |
-| `blackboard_extract_viva_pack` | Extracts a normalized VivaPrep assignment pack from Blackboard courses or uploaded exports (`.html/.md/.txt/.py/.zip/.imscc`) while running the Python prompt-injection quarantine sanitizer. |
+| `blackboard_extract_viva_pack` | Extracts a normalized Ownward assignment pack from Blackboard courses or uploaded exports (`.html/.md/.txt/.py/.zip/.imscc`) while running the Python prompt-injection quarantine sanitizer. |
 | `blackboard_export_mcp_config` | Returns ready-to-paste `mcp.json` configuration for external MCP clients. |
 
 ### Teaching, Learning & Assessment Endpoints
@@ -162,8 +164,8 @@ Run the deterministic 8-case eval harness directly in the UI (**Tab 4 → `Run 8
 
 ## Evidence, Ethics & Honest Scope
 
-- **Verified context:** [HEPI 2025](https://www.hepi.ac.uk/reports/student-generative-ai-survey-2025/) reports 88% of 1,041 surveyed students used generative AI for assessments; this is not a cheating rate. [Jisc 2024/25](https://digitalinsights.jisc.ac.uk/reports-and-briefings/our-reports/2024-25-uk-higher-education-students-digital-experience-insights-survey-findings/) reports device-access barriers. [EEF Feedback](https://educationendowmentfoundation.org.uk/education-evidence/teaching-learning-toolkit/feedback) supplies **school-level** design principles, not evidence of university or VivaPrep learning gains. See [verified pitch evidence](pitch/evidence.md).
-- **Advisory Only:** VivaPrep AI generates a transparent **Authorship Dossier** to assist human lecturers—never automated punitive grading or misconduct accusations.
+- **Verified context:** [HEPI 2025](https://www.hepi.ac.uk/reports/student-generative-ai-survey-2025/) reports 88% of 1,041 surveyed students used generative AI for assessments; this is not a cheating rate. [Jisc 2024/25](https://digitalinsights.jisc.ac.uk/reports-and-briefings/our-reports/2024-25-uk-higher-education-students-digital-experience-insights-survey-findings/) reports device-access barriers. [EEF Feedback](https://educationendowmentfoundation.org.uk/education-evidence/teaching-learning-toolkit/feedback) supplies **school-level** design principles, not evidence of university or Ownward learning gains. See [verified pitch evidence](pitch/evidence.md).
+- **Advisory Only:** Ownward generates a transparent **Authorship Dossier** to assist human lecturers—never automated punitive grading or misconduct accusations.
 - **Metrics Integrity:** Automated eval harness metrics (the eight deterministic cases and the actual result of each run) are strictly separated from **Target University Deployment KPIs** (total lecturer review time, time-to-feedback, student readiness and accessible completion).
 
 ---
@@ -184,3 +186,7 @@ vivaprep-ai/
 ├── .env.example          # Optional Cloud LLM configuration template
 └── README.md             # This file
 ```
+
+## Compatibility
+
+The product is Ownward. The existing checkout/repository path, `vivaprep-blackboard-mcp` integration identifier, `VIVAPREP_*` environment variables and browser preference key remain compatible with earlier installations. They are technical identifiers, not the public product name.

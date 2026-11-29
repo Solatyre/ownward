@@ -1,1 +1,1 @@
-"""VivaPrep AI — Glass-Box Multi-Agent Oral & Code-Defense Viva Examiner Backend."""
+"""Ownward — Glass-Box Multi-Agent Oral & Code-Defense Viva Examiner Backend."""

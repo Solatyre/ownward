@@ -24,5 +24,5 @@ if (Test-Path $EnvFile) {
     }
 }
 
-Write-Host "Starting VivaPrep AI on http://${HostAddr}:${Port} ..." -ForegroundColor Cyan
+Write-Host "Starting Ownward on http://${HostAddr}:${Port} ..." -ForegroundColor Cyan
 python -m uvicorn api.main:app --host $HostAddr --port $Port

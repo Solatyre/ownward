@@ -1,4 +1,4 @@
-"""Automated 8-Case Deterministic Eval Harness for VivaPrep AI.
+"""Automated 8-Case Deterministic Eval Harness for Ownward.
 
 Runs all 8 end-to-end verification scenarios against an ISOLATED temporary SQLite DB
 (`tempfile.TemporaryDirectory`) with ZERO cloud API calls (`engine_preference="smart_structural"`),
