@@ -133,19 +133,19 @@ export function createLecturerView(root, ctx) {
   const CUES = [
     {
       id: 'cue-trace-empty',
-      icon: '💡',
+      icon: '',
       label: 'Ask to trace an empty input',
       text: 'Ask the student to walk step-by-step through what happens when the input list is empty, without revealing the answer.',
     },
     {
       id: 'cue-step-by-step',
-      icon: '🪜',
+      icon: '',
       label: 'Guide step-by-step on highlighted line',
       text: 'Guide the student line-by-line through the highlighted loop or condition using a tiny 3-item example.',
     },
     {
       id: 'cue-time-complexity',
-      icon: '⏱️',
+      icon: '',
       label: 'Probe time complexity & trade-off',
       text: 'Ask the student to explain the time complexity of their solution and whether any repeated work could be avoided.',
     },

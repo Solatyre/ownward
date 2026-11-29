@@ -1,56 +1,154 @@
 /* ==========================================================================
-   Friendly Campus Editorial Polish (loaded after styles.css).
-   Makes VivaPrep AI warm, approachable, and effortless for students & lecturers
-   while preserving full WCAG 2.2 AA contrast across all 4 themes.
+   VivaPrep — Clean Swiss Editorial UI (Linear × Claude.ai × Oxford Modern)
+   Zero emoji spam, crisp white surfaces, obsidian ink buttons, hairline rules,
+   single-row 56px header, real code reader, floating chat composer.
    ========================================================================== */
 
 :root {
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
   --radius-pill: 999px;
 }
 
-/* Gentle warmth & depth in Campus Paper (default light) */
-html[data-theme="light"] body {
-  background: #f6f4ef;
+/* Crisp Editorial White (default light) */
+html[data-theme="light"] {
+  --bg-canvas: #fafafa;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f8fafc;
+  --bg-subtle: #f1f5f9;
+  --bg-code: #f8fafc;
+
+  --border-subtle: #e5e7eb;
+  --border-strong: #9ca3af;
+  --border-focus: #111827;
+
+  --text-primary: #111827;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
+  --text-inverse: #ffffff;
+
+  --accent-indigo: #111827;
+  --accent-indigo-bright: #111827;
+  --accent-indigo-soft: #f3f4f6;
+  --accent-emerald: #059669;
+  --accent-emerald-bright: #047857;
+  --accent-emerald-soft: #ecfdf5;
+  --accent-amber: #b45309;
+  --accent-amber-bright: #92400e;
+  --accent-amber-soft: #fffbeb;
+  --accent-rose: #dc2626;
+  --accent-rose-bright: #b91c1c;
+  --accent-rose-soft: #fef2f2;
+  --accent-sky: #2563eb;
+  --accent-sky-bright: #1d4ed8;
+  --accent-sky-soft: #eff6ff;
 }
-html[data-theme="light"] .card {
-  border-radius: 16px;
-  box-shadow: 0 1px 2px rgba(29, 27, 24, 0.04), 0 10px 26px -20px rgba(29, 27, 24, 0.14);
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
 }
-html[data-theme="light"] .topbar {
-  background: #fffdf9;
-  box-shadow: 0 1px 0 rgba(29, 27, 24, 0.06);
+
+h1, h2, h3, h4, .brand-name, .card-title, .dossier-title {
+  font-family: var(--font-sans) !important;
+  letter-spacing: -0.025em;
 }
-.card { border-radius: 14px; }
-.btn, .input, .select, .textarea { border-radius: 10px; }
-.status-pill, .chip, .tab-btn, .a11y-toggle { border-radius: 999px; }
 
-/* Comfortable line length for prose */
-.msg-body,
-.study-summary,
-.dossier-criterion p,
-.dossier-evidence blockquote,
-.card-subtitle,
-.banner-body,
-.lec-pause-explain { max-width: 72ch; }
+/* Single sleek 56px top bar */
+.topbar {
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+.topbar-row {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 0 24px;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.tb-brand-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.brand-cluster {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.brand-emblem {
+  color: var(--text-primary);
+  display: grid;
+  place-items: center;
+}
+.brand-name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
 
-/* Quiet secondary actions in the header */
-.status-cluster .btn--sm { font-weight: 500; }
+/* Flat minimal underline tabs */
+.tablist {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.tab-btn {
+  border: 0 !important;
+  background: transparent !important;
+  border-radius: 6px !important;
+  padding: 7px 11px !important;
+  font-size: 0.85rem !important;
+  font-weight: 500 !important;
+  color: var(--text-secondary) !important;
+  position: relative;
+}
+.tab-btn:hover {
+  color: var(--text-primary) !important;
+  background: var(--bg-subtle) !important;
+}
+.tab-btn[aria-selected="true"] {
+  color: var(--text-primary) !important;
+  font-weight: 600 !important;
+}
+.tab-btn[aria-selected="true"]::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: -9px;
+  height: 2px;
+  background: var(--text-primary);
+  border-radius: 2px;
+}
 
-/* Text stays selectable and wraps rather than overflowing narrow screens */
-.card-header > *, .row > *, .banner > * { min-width: 0; }
-.card-title { overflow-wrap: anywhere; }
+.status-cluster {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
 
-/* Student / Lecturer role switcher pill */
+/* Segmented Student / Lecturer switch */
 .role-switcher {
   display: inline-flex;
-  align-items: center;
-  padding: 3px;
-  border-radius: 999px;
-  border: 1px solid var(--border-subtle);
+  padding: 2px;
+  border-radius: 8px;
   background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
   gap: 2px;
 }
 .role-btn {
@@ -59,97 +157,206 @@ html[data-theme="light"] .topbar {
   background: transparent;
   color: var(--text-secondary);
   font: inherit;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  padding: 5px 12px;
-  border-radius: 999px;
+  padding: 4px 10px;
+  border-radius: 6px;
   cursor: pointer;
-  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
 }
 .role-btn.is-active {
-  background: var(--accent-indigo);
-  color: var(--text-inverse);
-}
-.role-btn:focus-visible {
-  outline: 2px solid var(--border-focus);
-  outline-offset: 2px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 
-/* De-clutter technical telemetry pills in Student view */
-html[data-role="student"] .lecturer-meta {
-  display: none;
+.status-pill--action {
+  padding: 5px 10px !important;
+  font-size: 0.78rem !important;
+  border-radius: 8px !important;
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-subtle) !important;
+  color: var(--text-primary) !important;
+}
+.a11y-select {
+  height: 30px;
+  padding: 0 8px;
+  font-size: 0.78rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
 }
 
-/* Warm, inviting 3-step student welcome card */
-.welcome-empty {
-  padding: 22px 20px;
-  border-radius: 14px;
-  border: 1px dashed var(--border-subtle);
-  background: var(--bg-elevated);
+/* Workspace breathing room & clean cards */
+.workspace-main {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 24px 24px 36px;
+}
+.viva-grid {
   display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 980px) {
+  .viva-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.03);
+}
+.card-title {
+  font-size: 1rem;
+  font-weight: 650;
+}
+.card-subtitle {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  max-width: 68ch;
+}
+
+/* Crisp obsidian primary buttons */
+.btn {
+  border-radius: 8px;
+  font-weight: 500;
+  font-size: 0.84rem;
+}
+.btn--primary {
+  background: var(--accent-indigo) !important;
+  border-color: var(--accent-indigo) !important;
+  color: var(--text-inverse) !important;
+}
+.btn--primary:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+/* Clean syntax-highlighted code viewer shell */
+.code-shell {
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--bg-code);
+}
+.code-bar {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+.code-bar-name {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+.code-shell .code-viewer,
+.code-shell .essay-viewer {
+  border: 0 !important;
+  border-radius: 0 !important;
+  max-height: 320px;
+}
+
+/* Quiet demo checkbox */
+.demo-session-option {
+  font-size: 0.76rem !important;
+  color: var(--text-muted) !important;
+}
+
+/* Calm, spacious empty state (no dashed boxes or bullet checklists) */
+.welcome-empty {
+  padding: 52px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   gap: 10px;
 }
 .welcome-title {
   margin: 0;
-  font-size: 1.08rem;
-  font-weight: 700;
+  font-size: 1.2rem;
+  font-weight: 650;
   color: var(--text-primary);
 }
 .welcome-sub {
-  margin: 0;
+  margin: 0 0 8px;
   font-size: 0.9rem;
+  line-height: 1.55;
   color: var(--text-secondary);
+  max-width: 44ch;
 }
-.welcome-steps {
-  list-style: none;
-  margin: 4px 0 0;
-  padding: 0;
+
+/* Floating modern composer box (Claude / Linear style) */
+.composer-box {
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--bg-surface);
+  padding: 10px 12px 8px;
   display: grid;
-  gap: 8px;
+  gap: 6px;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
 }
-.welcome-steps li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 0.88rem;
-  color: var(--text-primary);
+.composer-box:focus-within {
+  border-color: var(--border-strong);
+  box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.06);
 }
-.welcome-num {
-  width: 24px;
-  height: 24px;
-  border-radius: 999px;
-  background: var(--accent-indigo-soft);
-  color: var(--accent-indigo-bright);
-  font-weight: 700;
+.composer-ta {
+  border: 0 !important;
+  background: transparent !important;
+  padding: 4px 2px !important;
+  min-height: 64px !important;
+  resize: vertical;
+  box-shadow: none !important;
+}
+.composer-ta:focus {
+  outline: none !important;
+}
+.composer-bar {
+  padding-top: 6px;
+  border-top: 1px solid var(--border-subtle);
+}
+.composer-notice {
   font-size: 0.78rem;
-  display: inline-grid;
-  place-items: center;
-  flex: 0 0 auto;
+}
+
+/* Subtle sample responses disclosure */
+.quick-test-details {
+  border: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+.quick-test-details summary {
+  font-size: 0.78rem !important;
+  color: var(--text-muted) !important;
+  padding: 2px 0 !important;
+}
+.quick-test-actions {
+  margin-top: 6px;
 }
 
 /* Clickable line citation chip */
 .chip--jump {
   cursor: pointer;
   font: inherit;
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   font-weight: 600;
 }
-.chip--jump:hover {
-  filter: brightness(0.95);
-}
 
-/* Inline 4-agent glass-box trace strip under Examiner turns */
+/* Inline 4-agent glass-box trace strip */
 .turn-trace {
   margin-top: 8px;
   border-top: 1px solid var(--border-subtle);
   padding-top: 6px;
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
 }
 .turn-trace summary {
   cursor: pointer;
   list-style: none;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-secondary);
 }
 .turn-trace summary::-webkit-details-marker { display: none; }
@@ -157,27 +364,27 @@ html[data-role="student"] .lecturer-meta {
   margin-top: 6px;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 12px;
+  gap: 6px 14px;
   color: var(--text-secondary);
 }
 
-/* Enterprise governance & unit-economics footer in Dossier */
+/* Enterprise governance footer in Dossier */
 .dossier-gov {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 16px;
+  gap: 8px 18px;
   padding: 10px 14px;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
   font-size: 0.78rem;
   color: var(--text-secondary);
 }
 
-/* UK GDPR PII redaction preview box in AI Engine dialog */
+/* PII redaction preview box in AI Engine dialog */
 .engine-test-box {
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: 8px;
   border: 1px solid var(--border-subtle);
   background: var(--bg-elevated);
   display: grid;
@@ -186,11 +393,26 @@ html[data-role="student"] .lecturer-meta {
 .engine-test-out {
   display: grid;
   gap: 4px;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
 }
-.engine-test-row {
-  overflow-wrap: anywhere;
+.engine-test-row { overflow-wrap: anywhere; }
+.engine-test-ok { color: var(--accent-emerald-bright); }
+
+/* Clean footer with reading preferences */
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
 }
-.engine-test-ok {
-  color: var(--accent-emerald-bright);
+.footer-a11y {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
+
+/* Wrapping safety */
+.msg-body, .study-summary, .dossier-criterion p, .dossier-evidence blockquote, .banner-body, .lec-pause-explain { max-width: 68ch; }
+.card-header > *, .row > *, .banner > * { min-width: 0; }
+.card-title { overflow-wrap: anywhere; }

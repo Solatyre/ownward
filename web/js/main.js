@@ -50,7 +50,10 @@ async function refreshHealthBanner() {
     const h = await api.health();
     if (engineEl) {
       const engine = await api.llmStatus();
-      engineEl.textContent = engine.label || h.ai_engine || 'Smart AST Structural Examiner';
+      engineEl.textContent =
+        (engine.selected_provider || engine.active_provider) === 'smart_structural'
+          ? 'Local Engine'
+          : (engine.label || h.ai_engine || 'Local Engine');
       const selectedProvider = engine.selected_provider || engine.configured_provider;
       engineEl.title = selectedProvider
         ? `Selected provider: ${selectedProvider}. The label reports the engine that answered last. Click to change.`

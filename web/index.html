@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark light">
-  <title>VivaPrep AI — Viva practice</title>
+  <meta name="color-scheme" content="light dark">
+  <title>VivaPrep — Oral &amp; Code Viva Practice</title>
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/polish.css">
 </head>
@@ -14,209 +14,90 @@
 
   <div class="app-shell">
     <header class="topbar" role="banner">
-      <div class="topbar-inner">
-        <div class="brand-cluster">
-          <div class="brand-emblem" aria-hidden="true">
-            <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="vpGrad" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="currentColor"/>
-                  <stop offset="100%" stop-color="currentColor"/>
-                </linearGradient>
-              </defs>
-              <rect x="2.5" y="2.5" width="31" height="31" rx="4" stroke="url(#vpGrad)" stroke-width="1.6"/>
-              <path d="M11 11.5L18 24.5L25 11.5" stroke="url(#vpGrad)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </div>
-          <div class="brand-text">
-            <div class="brand-title-row">
-              <h1 class="brand-name">VivaPrep AI</h1>
+      <div class="topbar-row">
+        <div class="tb-brand-nav">
+          <div class="brand-cluster">
+            <div class="brand-emblem" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="1.5" y="1.5" width="25" height="25" rx="6" fill="currentColor"/>
+                <path d="M8.5 9.5L14 19.5L19.5 9.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
             </div>
-            <p class="brand-subtitle">Practise explaining your own work before your viva.</p>
+            <h1 class="brand-name">VivaPrep</h1>
           </div>
+
+          <nav class="primary-nav" aria-label="Primary sections">
+            <div class="tablist" role="tablist" aria-label="VivaPrep workspaces">
+              <button type="button" class="tab-btn" id="tab-btn-viva" role="tab" aria-selected="true" aria-controls="panel-viva" data-tab="viva">
+                <span>Live Viva</span>
+              </button>
+              <button type="button" class="tab-btn" id="tab-btn-blackboard" role="tab" aria-selected="false" aria-controls="panel-blackboard" data-tab="blackboard" tabindex="-1">
+                <span>Blackboard MCP</span>
+              </button>
+              <button type="button" class="tab-btn" id="tab-btn-lecturer" role="tab" aria-selected="false" aria-controls="panel-lecturer" data-tab="lecturer" tabindex="-1">
+                <span>Lecturer Review</span>
+                <span class="tab-counter" id="nav-hitl-count" hidden>0</span>
+              </button>
+              <button type="button" class="tab-btn" id="tab-btn-evals" role="tab" aria-selected="false" aria-controls="panel-evals" data-tab="evals" tabindex="-1">
+                <span>Evals &amp; Telemetry</span>
+              </button>
+            </div>
+          </nav>
         </div>
 
-        <div class="status-cluster" aria-label="Role and system status">
+        <div class="status-cluster" aria-label="Workspace controls">
           <div class="role-switcher" role="group" aria-label="Choose your view">
-            <button type="button" class="role-btn is-active" id="role-btn-student" data-role-pick="student" aria-pressed="true">🎓 Student</button>
-            <button type="button" class="role-btn" id="role-btn-lecturer" data-role-pick="lecturer" aria-pressed="false">👩‍🏫 Lecturer</button>
+            <button type="button" class="role-btn is-active" id="role-btn-student" data-role-pick="student" aria-pressed="true">Student</button>
+            <button type="button" class="role-btn" id="role-btn-lecturer" data-role-pick="lecturer" aria-pressed="false">Lecturer</button>
           </div>
-          <button type="button" class="btn btn--sm" id="btn-reset-demo" title="Clear booth demo sessions and return to a fresh setup">↻ Reset Demo</button>
-          <button type="button" class="status-pill status-pill--action" id="pill-engine" title="Change the AI engine" aria-haspopup="dialog" aria-controls="engine-dialog">
+
+          <button type="button" class="status-pill status-pill--action" id="pill-engine" title="Inspect or change the AI engine" aria-haspopup="dialog" aria-controls="engine-dialog">
             <span class="status-dot status-dot--live" aria-hidden="true"></span>
-            <span class="status-label">AI Engine:</span>
-            <strong id="status-engine-text">Connecting…</strong>
-            <span class="status-change" aria-hidden="true">Change</span>
-          </button>
-          <span class="status-pill lecturer-meta" id="pill-mcp" title="Blackboard Learn MCP Server">
-            <span class="status-dot status-dot--emerald" aria-hidden="true"></span>
-            <span class="status-label">Blackboard MCP:</span>
-            <strong id="status-mcp-text">Ready</strong>
-          </span>
-          <span class="status-pill lecturer-meta" id="pill-db" title="SQLite Persistent Memory">
-            <span class="status-dot status-dot--indigo" aria-hidden="true"></span>
-            <span class="status-label">SQLite Memory</span>
-          </span>
-        </div>
-      </div>
-
-      <div class="subbar">
-        <nav class="primary-nav" aria-label="Primary sections">
-          <div class="tablist" role="tablist" aria-label="VivaPrep workspaces">
-            <button
-              type="button"
-              class="tab-btn"
-              id="tab-btn-viva"
-              role="tab"
-              aria-selected="true"
-              aria-controls="panel-viva"
-              data-tab="viva"
-            >
-              <span class="tab-icon" aria-hidden="true">◉</span>
-              <span>Live Viva</span>
-            </button>
-            <button
-              type="button"
-              class="tab-btn"
-              id="tab-btn-blackboard"
-              role="tab"
-              aria-selected="false"
-              aria-controls="panel-blackboard"
-              data-tab="blackboard"
-              tabindex="-1"
-            >
-              <span class="tab-icon" aria-hidden="true">⬡</span>
-              <span>Blackboard MCP</span>
-            </button>
-            <button
-              type="button"
-              class="tab-btn"
-              id="tab-btn-lecturer"
-              role="tab"
-              aria-selected="false"
-              aria-controls="panel-lecturer"
-              data-tab="lecturer"
-              tabindex="-1"
-            >
-              <span class="tab-icon" aria-hidden="true">⚖</span>
-              <span>Lecturer Review</span>
-              <span class="tab-counter" id="nav-hitl-count" hidden>0</span>
-            </button>
-            <button
-              type="button"
-              class="tab-btn"
-              id="tab-btn-evals"
-              role="tab"
-              aria-selected="false"
-              aria-controls="panel-evals"
-              data-tab="evals"
-              tabindex="-1"
-            >
-              <span class="tab-icon" aria-hidden="true">◈</span>
-              <span>Evals &amp; Telemetry</span>
-            </button>
-          </div>
-        </nav>
-
-        <div class="a11y-bar" role="region" aria-label="Display and accessibility preferences">
-          <label class="a11y-select-wrap" for="theme-select">
-            <span class="a11y-label">Theme</span>
-            <select id="theme-select" class="a11y-select" aria-label="Select colour theme">
-              <option value="light">Campus Paper (Light)</option>
-              <option value="dark">Studio Dark</option>
-              <option value="contrast">High Contrast (AAA)</option>
-              <option value="warm">Warm Dyslexia</option>
-            </select>
-          </label>
-
-          <button
-            type="button"
-            class="a11y-toggle"
-            id="btn-focus-mode"
-            aria-pressed="false"
-            title="Reduce visual distractions during oral defense"
-          >
-            Focus Mode
+            <strong id="status-engine-text">Local Engine</strong>
           </button>
 
-          <div class="font-scale-group" role="group" aria-label="Text size controls">
-            <button
-              type="button"
-              class="a11y-icon-btn"
-              id="btn-font-dec"
-              aria-label="Decrease text size"
-              title="Decrease text size"
-            >A-</button>
-            <button
-              type="button"
-              class="a11y-icon-btn"
-              id="btn-font-reset"
-              aria-label="Reset text size to default"
-              title="Reset text size"
-            >100%</button>
-            <button
-              type="button"
-              class="a11y-icon-btn"
-              id="btn-font-inc"
-              aria-label="Increase text size"
-              title="Increase text size"
-            >A+</button>
-          </div>
+          <select id="theme-select" class="a11y-select" aria-label="Select colour theme" title="Display theme">
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+            <option value="contrast">High Contrast</option>
+            <option value="warm">Dyslexia Paper</option>
+          </select>
+
+          <button type="button" class="btn btn--sm btn--ghost" id="btn-reset-demo" title="Clear booth demo sessions and return to a fresh setup">Reset</button>
+
+          <span class="sr-only" id="pill-mcp"><strong id="status-mcp-text">Ready</strong></span>
         </div>
       </div>
     </header>
     <p id="demo-reset-status" class="demo-reset-status" role="status" hidden></p>
 
     <main id="main" class="workspace-main" tabindex="-1">
-      <section
-        id="panel-viva"
-        class="tab-panel"
-        role="tabpanel"
-        aria-labelledby="tab-btn-viva"
-        data-panel="viva"
-      ></section>
-
-      <section
-        id="panel-blackboard"
-        class="tab-panel"
-        role="tabpanel"
-        aria-labelledby="tab-btn-blackboard"
-        data-panel="blackboard"
-        hidden
-      ></section>
-
-      <section
-        id="panel-lecturer"
-        class="tab-panel"
-        role="tabpanel"
-        aria-labelledby="tab-btn-lecturer"
-        data-panel="lecturer"
-        hidden
-      ></section>
-
-      <section
-        id="panel-evals"
-        class="tab-panel"
-        role="tabpanel"
-        aria-labelledby="tab-btn-evals"
-        data-panel="evals"
-        hidden
-      ></section>
+      <section id="panel-viva" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-viva" data-panel="viva"></section>
+      <section id="panel-blackboard" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-blackboard" data-panel="blackboard" hidden></section>
+      <section id="panel-lecturer" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-lecturer" data-panel="lecturer" hidden></section>
+      <section id="panel-evals" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-evals" data-panel="evals" hidden></section>
     </main>
 
     <footer class="app-footer" role="contentinfo">
       <div class="footer-inner">
-        <span>VivaPrep AI is a practice tool. Your lecturer keeps final say on grades.</span>
-        <span class="footer-meta">Runs locally. Nothing is sent to third-party sites.</span>
+        <span>Advisory practice tool · Final grading authority stays with your lecturer · Local-first, zero external CDNs.</span>
+        <div class="footer-a11y" role="region" aria-label="Reading and focus preferences">
+          <button type="button" class="a11y-toggle" id="btn-focus-mode" aria-pressed="false" title="Reduce visual distractions during oral defense">Focus Mode</button>
+          <div class="font-scale-group" role="group" aria-label="Text size controls">
+            <button type="button" class="a11y-icon-btn" id="btn-font-dec" aria-label="Decrease text size">A-</button>
+            <button type="button" class="a11y-icon-btn" id="btn-font-reset" aria-label="Reset text size">100%</button>
+            <button type="button" class="a11y-icon-btn" id="btn-font-inc" aria-label="Increase text size">A+</button>
+          </div>
+        </div>
       </div>
     </footer>
   </div>
 
   <dialog id="engine-dialog" class="engine-dialog" aria-labelledby="engine-dialog-title" aria-describedby="engine-dialog-desc">
     <form id="engine-form" class="engine-form" method="dialog" autocomplete="off">
-      <h2 id="engine-dialog-title" class="card-title">AI Engine</h2>
+      <h2 id="engine-dialog-title" class="card-title">AI Engine &amp; Privacy</h2>
       <p id="engine-dialog-desc" class="card-subtitle">
-        Choose how examiner questions are generated. Any API key is held in server memory for this session only. It is never written to disk, logs or browser storage.
+        Choose how examiner questions are generated. Any API key stays in server memory for this session only — never written to disk, logs, or browser storage.
       </p>
       <p id="engine-current" class="engine-current" role="status"></p>
       <fieldset class="engine-fieldset">
@@ -226,13 +107,13 @@
       <div class="field">
         <label class="field-label" for="engine-key">API key (optional)</label>
         <input id="engine-key" class="input" type="password" autocomplete="off" spellcheck="false" aria-describedby="engine-key-hint">
-        <p id="engine-key-hint" class="muted engine-hint">Leave blank to use a key already configured on the server. Not needed for the local engine.</p>
+        <p id="engine-key-hint" class="muted engine-hint">Leave blank to use a server-configured key. Not required for the local engine.</p>
       </div>
       <p id="engine-msg" class="engine-msg" role="alert" hidden></p>
       <div class="engine-test-box">
         <div class="row row--between">
-          <span class="field-label" style="margin:0;">UK GDPR Pre-Egress Privacy Check</span>
-          <button type="button" class="btn btn--sm" id="engine-test-btn">🛡️ Preview PII Redaction &amp; Ping</button>
+          <span class="field-label" style="margin:0;">Pre-egress PII redaction</span>
+          <button type="button" class="btn btn--sm" id="engine-test-btn">Preview redaction &amp; ping</button>
         </div>
         <div id="engine-test-out" class="engine-test-out" hidden></div>
       </div>
