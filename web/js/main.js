@@ -93,8 +93,28 @@ function boot() {
   };
 
   const tabButtons = Array.from(document.querySelectorAll('.tab-btn[data-tab]'));
+  const roleButtons = Array.from(document.querySelectorAll('.role-btn[data-role-pick]'));
   const initialized = new Set();
   const views = {};
+
+  function setRoleUi(role) {
+    const clean = role === 'lecturer' ? 'lecturer' : 'student';
+    document.documentElement.dataset.role = clean;
+    for (const rb of roleButtons) {
+      const on = rb.dataset.rolePick === clean;
+      rb.classList.toggle('is-active', on);
+      rb.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  for (const rb of roleButtons) {
+    rb.addEventListener('click', () => {
+      const targetRole = rb.dataset.rolePick;
+      setRoleUi(targetRole);
+      if (targetRole === 'student') switchTab('viva');
+      else switchTab('lecturer');
+    });
+  }
 
   const ctx = {
     emit: (ev, data) => eventBus.emit(ev, data),
@@ -111,6 +131,7 @@ function boot() {
 
   function switchTab(tabId, params = {}) {
     if (!TAB_ORDER.includes(tabId)) return;
+    setRoleUi(tabId === 'viva' ? 'student' : 'lecturer');
 
     for (const btn of tabButtons) {
       const active = btn.dataset.tab === tabId;

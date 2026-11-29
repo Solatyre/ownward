@@ -23,6 +23,7 @@ from starlette.responses import JSONResponse, Response
 MAX_TOOLS_PER_TURN = 6
 STANDARD_BODY_LIMIT = 65_536       # 64 KB
 MCP_BODY_LIMIT = 368_640           # 360 KB for base64 Blackboard .zip/.imscc exports
+AUDIO_BODY_LIMIT = 10 * 1024 * 1024  # 10 MB for on-device oral viva WAV audio
 LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1", "testclient"}
 
 INJECTION_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
@@ -202,7 +203,12 @@ class LocalOriginMiddleware(BaseHTTPMiddleware):
                     )
 
             # Route-aware body size cap
-            limit = MCP_BODY_LIMIT if path.startswith("/api/mcp/blackboard/") else STANDARD_BODY_LIMIT
+            if path == "/api/transcribe":
+                limit = AUDIO_BODY_LIMIT
+            elif path.startswith("/api/mcp/blackboard/"):
+                limit = MCP_BODY_LIMIT
+            else:
+                limit = STANDARD_BODY_LIMIT
             content_length = request.headers.get("content-length")
             if content_length:
                 try:

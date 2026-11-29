@@ -1,10 +1,10 @@
 import { announce } from './dom.js';
 
-const STORAGE_KEY = 'vivaprep_prefs_v1';
+const STORAGE_KEY = 'vivaprep_prefs_v2';
 const VALID_THEMES = new Set(['dark', 'light', 'contrast', 'warm']);
 
 const DEFAULT_PREFS = {
-  theme: 'dark',
+  theme: 'light',
   focus: false,
   fontScale: 1.0,
 };

@@ -52,6 +52,8 @@ export const api = {
   // Core health & assignments
   health: () => request('/api/health'),
   llmStatus: () => request('/api/llm/status'),
+  testLlm: (sampleText) => request('/api/llm/test', { method: 'POST', body: sampleText ? { sample_text: sampleText } : {} }),
+  sttStatus: () => request('/api/stt/status'),
   resetDemo: () => request('/api/demo/reset', { method: 'POST', body: {} }),
   listAssignments: () => request('/api/assignments'),
 

@@ -19,8 +19,9 @@ from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from api import stt
 from api.evals import run_eval_suite
-from api.guardrails import LocalOriginMiddleware
+from api.guardrails import LocalOriginMiddleware, redact_pii
 from api.llm import CONFIGURABLE_PROVIDERS, get_engine_status, load_env_file, set_session_provider
 from api.orchestrator import VivaOrchestrator
 from api.store import VersionConflictError, VivaStore
@@ -151,6 +152,49 @@ def api_health() -> dict[str, Any]:
         "selected_provider": eng.get("selected_provider"),
         "configured_provider": eng.get("configured_provider"),
         "mcp_ready": mcp_mod is not None,
+    }
+
+
+@app.get("/api/stt/status")
+def api_stt_status() -> dict[str, Any]:
+    return stt.status()
+
+
+@app.post("/api/transcribe")
+async def api_transcribe(request: Request) -> dict[str, Any]:
+    if not stt.is_available():
+        raise HTTPException(status_code=503, detail="Local on-device Whisper engine is not installed.")
+    raw = await request.body()
+    if not raw:
+        return {"text": "", "offline": True, "engine": "faster-whisper"}
+    try:
+        return await asyncio.to_thread(stt.transcribe_bytes, raw)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=f"Local transcription failed: {exc}")
+
+
+class TestEngineRequest(BaseModel):
+    sample_text: str = Field(
+        default="Hi, I'm Alex Chen (u2104819, ac1alex@sheffield.ac.uk, 07700 900123) defending find_sku_index."
+    )
+
+
+@app.post("/api/llm/test")
+def api_llm_test(payload: TestEngineRequest) -> dict[str, Any]:
+    import time
+    t0 = time.perf_counter()
+    st = api_llm_status()
+    redacted, removed = redact_pii(payload.sample_text)
+    latency_ms = round((time.perf_counter() - t0) * 1000, 1)
+    return {
+        "ok": True,
+        "provider": st.get("selected_provider") or st.get("active_provider"),
+        "engine_label": st.get("ai_engine"),
+        "latency_ms": latency_ms,
+        "sample_input": payload.sample_text,
+        "redacted_output": redacted,
+        "pii_removed": removed,
+        "stt_offline_ready": stt.is_available(),
     }
 
 

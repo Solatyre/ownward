@@ -19,6 +19,8 @@ export function initEngineSwitcher(ctx) {
   const current = document.getElementById('engine-current');
   const save = document.getElementById('engine-save');
   const cancel = document.getElementById('engine-cancel');
+  const testBtn = document.getElementById('engine-test-btn');
+  const testOut = document.getElementById('engine-test-out');
   if (!trigger || !dialog || !form) return;
 
   let selected = 'smart_structural';
@@ -125,6 +127,29 @@ export function initEngineSwitcher(ctx) {
 
   trigger.addEventListener('click', open);
   cancel.addEventListener('click', close);
+
+  testBtn?.addEventListener('click', async () => {
+    if (!testOut) return;
+    testBtn.disabled = true;
+    testOut.hidden = false;
+    clear(testOut);
+    testOut.appendChild(h('p', { class: 'muted', style: { margin: '0' } }, 'Running pre-egress PII redaction check…'));
+    try {
+      const r = await api.testLlm();
+      clear(testOut);
+      testOut.append(
+        h('div', { class: 'engine-test-row' }, h('strong', null, 'Raw input: '), h('span', { class: 'mono' }, r.sample_input)),
+        h('div', { class: 'engine-test-row engine-test-ok' }, h('strong', null, 'Safe output: '), h('span', { class: 'mono' }, r.redacted_output)),
+        h('div', { class: 'muted', style: { fontSize: '0.78rem', marginTop: '4px' } },
+          `Engine: ${r.engine_label} (${r.latency_ms} ms) · On-device Whisper mic: ${r.stt_offline_ready ? 'Ready' : 'Browser fallback'}`),
+      );
+    } catch (err) {
+      clear(testOut);
+      testOut.appendChild(h('p', { class: 'muted', style: { margin: '0' } }, `Check failed: ${err.message}`));
+    } finally {
+      testBtn.disabled = false;
+    }
+  });
 
   // Native <dialog> already traps focus and handles Escape; clear the secret and return focus on any close path.
   dialog.addEventListener('close', () => {

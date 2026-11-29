@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-GB" data-theme="dark" data-dyslexia="off" data-focus="off">
+<html lang="en-GB" data-theme="light" data-role="student" data-dyslexia="off" data-focus="off">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -36,7 +36,11 @@
           </div>
         </div>
 
-        <div class="status-cluster" aria-label="System telemetry status">
+        <div class="status-cluster" aria-label="Role and system status">
+          <div class="role-switcher" role="group" aria-label="Choose your view">
+            <button type="button" class="role-btn is-active" id="role-btn-student" data-role-pick="student" aria-pressed="true">🎓 Student</button>
+            <button type="button" class="role-btn" id="role-btn-lecturer" data-role-pick="lecturer" aria-pressed="false">👩‍🏫 Lecturer</button>
+          </div>
           <button type="button" class="btn btn--sm" id="btn-reset-demo" title="Clear booth demo sessions and return to a fresh setup">↻ Reset Demo</button>
           <button type="button" class="status-pill status-pill--action" id="pill-engine" title="Change the AI engine" aria-haspopup="dialog" aria-controls="engine-dialog">
             <span class="status-dot status-dot--live" aria-hidden="true"></span>
@@ -44,12 +48,12 @@
             <strong id="status-engine-text">Connecting…</strong>
             <span class="status-change" aria-hidden="true">Change</span>
           </button>
-          <span class="status-pill" id="pill-mcp" title="Blackboard Learn MCP Server">
+          <span class="status-pill lecturer-meta" id="pill-mcp" title="Blackboard Learn MCP Server">
             <span class="status-dot status-dot--emerald" aria-hidden="true"></span>
             <span class="status-label">Blackboard MCP:</span>
             <strong id="status-mcp-text">Ready</strong>
           </span>
-          <span class="status-pill" id="pill-db" title="SQLite Persistent Memory">
+          <span class="status-pill lecturer-meta" id="pill-db" title="SQLite Persistent Memory">
             <span class="status-dot status-dot--indigo" aria-hidden="true"></span>
             <span class="status-label">SQLite Memory</span>
           </span>
@@ -118,8 +122,8 @@
           <label class="a11y-select-wrap" for="theme-select">
             <span class="a11y-label">Theme</span>
             <select id="theme-select" class="a11y-select" aria-label="Select colour theme">
+              <option value="light">Campus Paper (Light)</option>
               <option value="dark">Studio Dark</option>
-              <option value="light">Studio Light</option>
               <option value="contrast">High Contrast (AAA)</option>
               <option value="warm">Warm Dyslexia</option>
             </select>
@@ -225,6 +229,13 @@
         <p id="engine-key-hint" class="muted engine-hint">Leave blank to use a key already configured on the server. Not needed for the local engine.</p>
       </div>
       <p id="engine-msg" class="engine-msg" role="alert" hidden></p>
+      <div class="engine-test-box">
+        <div class="row row--between">
+          <span class="field-label" style="margin:0;">UK GDPR Pre-Egress Privacy Check</span>
+          <button type="button" class="btn btn--sm" id="engine-test-btn">🛡️ Preview PII Redaction &amp; Ping</button>
+        </div>
+        <div id="engine-test-out" class="engine-test-out" hidden></div>
+      </div>
       <div class="row row--between">
         <button type="button" class="btn" id="engine-cancel">Cancel</button>
         <button type="submit" class="btn btn--primary" id="engine-save">Apply engine</button>
