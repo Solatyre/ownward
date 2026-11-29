@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en-GB" data-motion="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ownward — 1-minute display</title>
+<meta name="description" content="Ownward: a self-running one-minute display for Reply — AI on Campus UK judges.">
+<style>
+:root {
+  --bg: #fbfaf7;
+  --surface: #ffffff;
+  --surface-2: #f2efe8;
+  --text: #1c1b19;
+  --muted: #55524b;
+  --line: #e2ddd2;
+  --accent: #1f5f4a;
+  --accent-text: #ffffff;
+  --accent-soft: #e3efe9;
+  --shadow: 0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --dur: 620ms;
+  --ease: cubic-bezier(.2,.8,.2,1);
+  /* one design unit: 1/100 of the 16:9 stage width */
+  --u: min(1vw, 1.7778vh);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131412;
+    --surface: #1b1d1a;
+    --surface-2: #232622;
+    --text: #ecebe6;
+    --muted: #b3b0a7;
+    --line: #33362f;
+    --accent: #7fd1b0;
+    --accent-text: #0e1a15;
+    --accent-soft: #1f2e27;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131412;
+  --surface: #1b1d1a;
+  --surface-2: #232622;
+  --text: #ecebe6;
+  --muted: #b3b0a7;
+  --line: #33362f;
+  --accent: #7fd1b0;
+  --accent-text: #0e1a15;
+  --accent-soft: #1f2e27;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.25;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  display: grid;
+  place-items: center;
+}
+img { display: block; max-width: 100%; height: auto; }
+
+/* 16:9 stage, fitted to the viewport */
+.stage {
+  position: relative;
+  width: calc(var(--u) * 100);
+  height: calc(var(--u) * 56.25);
+  overflow: hidden;
+}
+.scene {
+  position: absolute;
+  inset: 0;
+  padding: calc(var(--u) * 5) calc(var(--u) * 6) calc(var(--u) * 6);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--u) * 2);
+  visibility: hidden;
+  opacity: 0;
+}
+.scene.on { visibility: visible; opacity: 1; }
+
+.brand { position: absolute; top: calc(var(--u) * 2.4); left: calc(var(--u) * 3); font-weight: 700; font-size: calc(var(--u) * 1.6); letter-spacing: -.01em; z-index: 2; }
+.brand span { color: var(--muted); font-weight: 500; font-size: .8em; margin-left: .4em; }
+.counter { position: absolute; top: calc(var(--u) * 2.4); right: calc(var(--u) * 3); font-size: calc(var(--u) * 1.3); color: var(--muted); font-variant-numeric: tabular-nums; z-index: 2; }
+
+.eyebrow { align-self: flex-start; font-size: calc(var(--u) * 1.5); font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: .3em .8em; border-radius: 999px; margin: 0; }
+h1, h2 { margin: 0; letter-spacing: -.025em; line-height: 1.05; }
+h1 { font-size: calc(var(--u) * 6.4); max-width: 16ch; }
+h2 { font-size: calc(var(--u) * 4.4); max-width: 22ch; }
+.big-muted { color: var(--muted); }
+.lede { font-size: calc(var(--u) * 2.2); color: var(--muted); margin: 0; max-width: 44ch; line-height: 1.35; }
+.fine { font-size: calc(var(--u) * 1.3); color: var(--muted); margin: 0; }
+.accent { color: var(--accent); }
+
+.split { display: grid; grid-template-columns: 1fr 1.25fr; gap: calc(var(--u) * 4); align-items: center; }
+.shot { border-radius: calc(var(--u) * 1); overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); background: var(--surface); }
+.shot img { width: 100%; aspect-ratio: 16 / 10.5; object-fit: cover; object-position: top left; }
+.shots2 { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 2); }
+.shots2 .shot img { aspect-ratio: 16 / 8; }
+.label { font-size: calc(var(--u) * 1.25); color: var(--muted); padding: .5em .8em; border-top: 1px solid var(--line); }
+.label strong { color: var(--text); }
+
+ol.loop, ul.facts { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(var(--u) * 1.6); }
+ol.loop { grid-template-columns: repeat(4, 1fr); counter-reset: s; }
+ol.loop li, .stage-box, ul.facts li {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--u) * 1);
+  padding: calc(var(--u) * 1.8);
+  font-size: calc(var(--u) * 2);
+  font-weight: 600;
+  line-height: 1.2;
+}
+ol.loop li { counter-increment: s; }
+ol.loop li::before { content: counter(s); display: grid; place-items: center; width: 1.8em; height: 1.8em; border-radius: 50%; background: var(--accent); color: var(--accent-text); font-size: .85em; margin-bottom: .6em; }
+ol.loop li small, .stage-box small, ul.facts li small { display: block; font-weight: 400; color: var(--muted); font-size: .7em; margin-top: .35em; }
+
+.trace { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--u) * 1.6); }
+.stage-box { position: relative; border-top: calc(var(--u) * .5) solid var(--line); }
+.stage-box.lit { border-top-color: var(--accent); }
+.stage-box .tag { display: block; font-size: .6em; font-weight: 600; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; margin-bottom: .4em; }
+.proof .evals { width: calc(var(--u) * 24); }
+.proof .evals img { aspect-ratio: 16 / 7; }
+.proof { display: grid; grid-template-columns: auto 1fr auto; gap: calc(var(--u) * 3); align-items: center; }
+.score { font-size: calc(var(--u) * 9); font-weight: 800; letter-spacing: -.04em; color: var(--accent); line-height: 1; font-variant-numeric: tabular-nums; }
+.proof p { margin: 0; font-size: calc(var(--u) * 2); font-weight: 600; }
+.proof p span { display: block; font-weight: 400; color: var(--muted); font-size: .8em; margin-top: .25em; }
+
+ul.facts { grid-template-columns: repeat(3, 1fr); }
+ul.facts li { border-left: calc(var(--u) * .45) solid var(--accent); }
+
+.close h1 { max-width: 20ch; }
+.url { font-size: calc(var(--u) * 2.6); font-weight: 700; color: var(--accent); margin: 0; }
+
+/* progress + hint */
+.bar { position: fixed; left: 0; right: 0; bottom: 0; height: 4px; background: var(--line); z-index: 5; }
+.bar i { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); }
+.ticks { position: fixed; left: 0; right: 0; bottom: 0; height: 4px; z-index: 6; pointer-events: none; }
+.ticks b { position: absolute; top: 0; width: 2px; height: 4px; background: var(--bg); }
+.hint { position: fixed; right: 12px; bottom: 10px; font-size: 12px; color: var(--muted); z-index: 5; opacity: .75; }
+.hint.paused { color: var(--accent); font-weight: 600; opacity: 1; }
+
+/* entrances */
+@keyframes rise { from { opacity: 0; transform: translateY(calc(var(--u) * 1.6)); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes zoom { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes light { from { border-top-color: var(--line); } to { border-top-color: var(--accent); } }
+.scene.on { animation: fade 300ms ease both; }
+.scene.on .r { animation: rise var(--dur) var(--ease) both; animation-delay: calc(var(--d, 0) * 1ms); }
+.scene.on .z { animation: zoom 900ms var(--ease) both; animation-delay: calc(var(--d, 0) * 1ms); }
+.scene.on .stage-box { animation: rise var(--dur) var(--ease) both, light 400ms ease both; animation-delay: calc(var(--d, 0) * 1ms), calc(var(--d, 0) * 1ms + 500ms); }
+
+/* reduced motion = instant cuts (override with ?motion=on) */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-motion="auto"] .scene.on,
+  :root[data-motion="auto"] .scene.on * { animation: none !important; }
+  :root[data-motion="auto"] .stage-box { border-top-color: var(--accent); }
+}
+:root[data-motion="off"] .scene.on,
+:root[data-motion="off"] .scene.on * { animation: none !important; }
+:root[data-motion="off"] .stage-box { border-top-color: var(--accent); }
+
+/* narrow screens: drop the fixed stage, stack content */
+@media (max-width: 700px), (max-aspect-ratio: 4/5) {
+  :root { --u: 3.2px; }
+  body { display: block; overflow-x: hidden; overflow-y: auto; }
+  .stage { width: 100%; height: auto; min-height: 100vh; overflow: visible; }
+  .scene { position: static; padding: 64px 16px 48px; display: none; gap: 16px; min-height: 100vh; }
+  .scene.on { display: flex; }
+  .brand { position: fixed; top: 14px; left: 16px; font-size: 16px; }
+  .counter { position: fixed; top: 16px; right: 16px; font-size: 13px; }
+  .eyebrow { font-size: 13px; }
+  h1 { font-size: clamp(1.9rem, 9vw, 2.6rem); }
+  h2 { font-size: clamp(1.5rem, 7vw, 2rem); }
+  .lede { font-size: 1.05rem; }
+  .fine, .label { font-size: .85rem; }
+  .split, .shots2, ol.loop, .trace, ul.facts, .proof { grid-template-columns: 1fr; }
+  ol.loop li, .stage-box, ul.facts li, .proof p { font-size: 1rem; padding: 12px 14px; }
+  .score { font-size: 3.5rem; }
+  .proof .evals { width: 100%; }
+  .url { font-size: 1.05rem; overflow-wrap: anywhere; }
+  .hint { display: none; }
+}
+</style>
+</head>
+<body>
+<main class="stage" id="stage" aria-roledescription="slideshow" aria-label="Ownward one-minute display">
+  <div class="brand" aria-hidden="true">Ownward<span>Coursework practice</span></div>
+  <div class="counter" id="counter" aria-hidden="true">1 / 7</div>
+
+  <!-- 1. Hook (6s) -->
+  <section class="scene" data-sec="6" aria-label="Scene 1 of 7">
+    <p class="eyebrow r">Built for Reply — AI on Campus UK</p>
+    <h1 class="r" style="--d:150">AI can write the coursework.</h1>
+    <h1 class="r big-muted" style="--d:1400">Can the student <span class="accent">explain it?</span></h1>
+  </section>
+
+  <!-- 2. What it is (9s) -->
+  <section class="scene" data-sec="9" aria-label="Scene 2 of 7">
+    <div class="split">
+      <div style="display:grid;gap:calc(var(--u)*2)">
+        <h2 class="r">Ownward turns a student's own code or essay into a practice viva.</h2>
+        <p class="lede r" style="--d:500">Questions cite their actual lines and rubric.</p>
+      </div>
+      <figure class="shot z" style="--d:300;margin:0">
+        <img src="../docs/screenshots/ownward-student.png" width="1440" height="1000" alt="Ownward student practice workspace with a viva question citing the student's code">
+        <figcaption class="label"><strong>Live viva.</strong> Questions cite the student's own lines.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 3. Level 1 (10s) -->
+  <section class="scene" data-sec="10" aria-label="Scene 3 of 7">
+    <p class="eyebrow r">Level 1 · Learning loop</p>
+    <h2 class="r" style="--d:150">Practise on your own work, then retry.</h2>
+    <ol class="loop">
+      <li class="r" style="--d:700">A question about your lines<small>Grounded in the submission and rubric</small></li>
+      <li class="r" style="--d:1900">Answer in your own words<small>Typed, or speech where supported</small></li>
+      <li class="r" style="--d:3100">Study card for the weakest criterion<small>From the lecture notes</small></li>
+      <li class="r" style="--d:4300">A real retry: Before → After<small>Only the student's own retry is scored</small></li>
+    </ol>
+    <p class="fine r" style="--d:5200">Scores are heuristic and advisory. The result can improve, stay unchanged or decline.</p>
+  </section>
+
+  <!-- 4. Level 2 (10s) -->
+  <section class="scene" data-sec="10" aria-label="Scene 4 of 7">
+    <p class="eyebrow r">Level 2 · Campus workflow</p>
+    <h2 class="r" style="--d:150">Fits Blackboard. Keeps the lecturer in control.</h2>
+    <div class="shots2">
+      <figure class="shot z" style="--d:600;margin:0">
+        <img src="../docs/screenshots/ownward-blackboard.png" width="1440" height="1000" alt="Ownward course import from the labelled Blackboard sandbox">
+        <figcaption class="label"><strong>Blackboard Learn MCP</strong> · labelled sandbox. A planted injection is quarantined.</figcaption>
+      </figure>
+      <figure class="shot z" style="--d:2200;margin:0">
+        <img src="../docs/screenshots/ownward-lecturer.png" width="1440" height="1298" alt="Ownward Lecturer Desk showing paused sessions">
+        <figcaption class="label"><strong>Lecturer Desk.</strong> A paused session waits; the lecturer adds guidance and resumes.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 5. Level 3 (10s) -->
+  <section class="scene" data-sec="10" aria-label="Scene 5 of 7">
+    <p class="eyebrow r">Level 3 · Inspectable AI</p>
+    <h2 class="r" style="--d:150">Every answer runs through four visible stages.</h2>
+    <div class="trace">
+      <div class="stage-box" style="--d:700"><span class="tag">Stage 1</span>Code &amp; Rubric Analyst<small>Targets exact lines and criteria</small></div>
+      <div class="stage-box" style="--d:1500"><span class="tag">Stage 2</span>Viva Supervisor<small>Checks claims, switches mode or pauses</small></div>
+      <div class="stage-box" style="--d:2300"><span class="tag">Stage 3</span>Examiner Persona<small>Asks the next question</small></div>
+      <div class="stage-box" style="--d:3100"><span class="tag">Stage 4</span>Integrity Gate<small>Blocks injection and answer leaks</small></div>
+    </div>
+    <div class="proof r" style="--d:4300">
+      <div class="score"><span id="evalN">8</span>/8</div>
+      <p>Eval cases passing on an isolated database<span>Guardrails enforced in Python code, not prompt instructions.</span></p>
+      <figure class="shot evals" style="margin:0">
+        <img src="../docs/screenshots/ownward-evals.png" width="1440" height="1000" alt="Ownward Safety Checks workspace running the eight eval cases">
+      </figure>
+    </div>
+  </section>
+
+  <!-- 6. Accessible & private (8s) -->
+  <section class="scene" data-sec="8" aria-label="Scene 6 of 7">
+    <p class="eyebrow r">Accessible &amp; private</p>
+    <h2 class="r" style="--d:150">Built for every student.</h2>
+    <ul class="facts">
+      <li class="r" style="--d:600">Keyboard-first<small>Optional speech where supported</small></li>
+      <li class="r" style="--d:1100">Four themes<small>Text size and Focus mode</small></li>
+      <li class="r" style="--d:1600">Works with zero keys<small>Local structural engine, offline</small></li>
+      <li class="r" style="--d:2100">PII redacted<small>Before any cloud call</small></li>
+      <li class="r" style="--d:2600">Keys stay in memory<small>Never stored in the browser</small></li>
+      <li class="r" style="--d:3100">No external requests<small>No build step, no CDN</small></li>
+    </ul>
+  </section>
+
+  <!-- 7. Close (7s) -->
+  <section class="scene close" data-sec="7" aria-label="Scene 7 of 7">
+    <p class="eyebrow r">Ownward</p>
+    <h1 class="r" style="--d:150">Explain your work. <span class="accent">Practise what comes next.</span></h1>
+    <p class="lede r" style="--d:1200">Coursework becomes the start of a learning conversation, while the lecturer stays in control.</p>
+    <p class="url r" style="--d:2200">github.com/Solatyre/ownward</p>
+  </section>
+</main>
+
+<div class="bar" aria-hidden="true"><i id="bar"></i></div>
+<div class="ticks" id="ticks" aria-hidden="true"></div>
+<div class="hint" id="hint" aria-live="polite">Space pause · ← → scenes</div>
+
+<script>
+(function () {
+  "use strict";
+  var root = document.documentElement;
+  var params = new URLSearchParams(location.search);
+  var motion = params.get("motion");
+  if (motion === "on" || motion === "off") root.setAttribute("data-motion", motion);
+  var theme = params.get("theme");
+  if (theme === "light" || theme === "dark") root.setAttribute("data-theme", theme);
+
+  var scenes = Array.prototype.slice.call(document.querySelectorAll(".scene"));
+  var durs = scenes.map(function (s) { return Number(s.getAttribute("data-sec")) * 1000; });
+  var total = durs.reduce(function (a, b) { return a + b; }, 0); // 60000
+  var starts = []; durs.reduce(function (acc, d, i) { starts[i] = acc; return acc + d; }, 0);
+
+  var bar = document.getElementById("bar");
+  var counter = document.getElementById("counter");
+  var hint = document.getElementById("hint");
+  var ticks = document.getElementById("ticks");
+  starts.slice(1).forEach(function (s) {
+    var b = document.createElement("b");
+    b.style.left = (s / total * 100) + "%";
+    ticks.appendChild(b);
+  });
+
+  var idx = 0, elapsed = 0, last = performance.now(), paused = false;
+
+  function show(i) {
+    idx = (i + scenes.length) % scenes.length;
+    elapsed = 0;
+    scenes.forEach(function (s, j) {
+      var on = j === idx;
+      s.classList.remove("on");
+      s.setAttribute("aria-hidden", on ? "false" : "true");
+    });
+    void scenes[idx].offsetWidth; // restart CSS entrances
+    scenes[idx].classList.add("on");
+    counter.textContent = (idx + 1) + " / " + scenes.length;
+  }
+
+  function tick(now) {
+    var dt = now - last; last = now;
+    if (!paused) {
+      elapsed += dt;
+      if (elapsed >= durs[idx]) show(idx + 1);
+    }
+    bar.style.transform = "scaleX(" + Math.min(1, (starts[idx] + elapsed) / total) + ")";
+    requestAnimationFrame(tick);
+  }
+
+  function setPaused(p) {
+    paused = p;
+    hint.classList.toggle("paused", p);
+    hint.textContent = p ? "Paused · Space to resume" : "Space pause · ← → scenes";
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === " " || e.code === "Space") { e.preventDefault(); setPaused(!paused); }
+    else if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); show(idx + 1); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); show(idx - 1); }
+    else if (e.key === "f" || e.key === "F") {
+      if (!document.fullscreenElement && root.requestFullscreen) root.requestFullscreen().catch(function () {});
+      else if (document.exitFullscreen) document.exitFullscreen().catch(function () {});
+    }
+  });
+
+  window.__display = { durations: durs, total: total, show: show, setPaused: setPaused };
+  show(0);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

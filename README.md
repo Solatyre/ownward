@@ -4,7 +4,7 @@
 
 > Built for **Reply — AI on Campus UK**: submission-grounded practice, targeted learning support and lecturer-led review.
 
-**Judge walkthrough:** [three-minute demo plan](pitch/demo-plan.md) · [presenter cue card](pitch/demo-cue-card.md) · [Reply alignment and evidence](pitch/reply-track.md).
+**Judge walkthrough:** [1-minute display](https://solatyre.github.io/ownward/display.html) ([offline copy](pitch/display.html)) · [three-minute demo plan](pitch/demo-plan.md) · [presenter cue card](pitch/demo-cue-card.md) · [Reply alignment and evidence](pitch/reply-track.md).
 
 ---
 
