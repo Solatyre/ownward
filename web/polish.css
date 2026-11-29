@@ -416,3 +416,47 @@ h1, h2, h3, h4, .brand-name, .card-title, .dossier-title {
 .msg-body, .study-summary, .dossier-criterion p, .dossier-evidence blockquote, .banner-body, .lec-pause-explain { max-width: 68ch; }
 .card-header > *, .row > *, .banner > * { min-width: 0; }
 .card-title { overflow-wrap: anywhere; }
+
+/* Guided 3-step Lecturer Quick-Start (no empty dead-end) */
+.lec-welcome {
+  padding: 26px 24px;
+  gap: 18px;
+}
+.lec-start-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (max-width: 900px) {
+  .lec-start-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.lec-start-card {
+  padding: 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.lec-start-num {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+.lec-start-title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 650;
+  color: var(--text-primary);
+}
+.lec-start-desc {
+  margin: 0 0 6px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  flex: 1 1 auto;
+}

@@ -864,8 +864,39 @@ export function createLecturerView(root, ctx) {
     if (!rev) {
       return h(
         'section',
-        { class: 'card empty-state' },
-        'Select a student on the left to review their work and send a coaching hint.'
+        { class: 'card lec-welcome stack' },
+        h('div', { class: 'lec-welcome-head' },
+          h('h2', { class: 'card-title', style: { fontSize: '1.15rem' } }, 'Welcome to your Lecturer Desk'),
+          h('p', { class: 'card-subtitle', style: { marginTop: '4px' } },
+            'VivaPrep runs short 1-on-1 oral check-ins on student coursework so you can verify understanding and spot class-wide weak topics — while keeping final grading authority in your hands.')
+        ),
+        h('div', { class: 'lec-start-grid' },
+          h('div', { class: 'lec-start-card' },
+            h('span', { class: 'lec-start-num' }, 'Step 1'),
+            h('h3', { class: 'lec-start-title' }, 'Import a course from Blackboard'),
+            h('p', { class: 'lec-start-desc' }, 'Pull in an assignment brief, rubric, and lecture notes — or upload an export file.'),
+            h('button', { type: 'button', class: 'btn btn--sm btn--primary', onClick: () => ctx.navigateTo('blackboard') }, 'Open Course Import')
+          ),
+          h('div', { class: 'lec-start-card' },
+            h('span', { class: 'lec-start-num' }, 'Step 2'),
+            h('h3', { class: 'lec-start-title' }, 'Preview the student viva'),
+            h('p', { class: 'lec-start-desc' }, 'Try a 2-minute oral defense yourself to see how questions adapt to student code or essays.'),
+            h('button', { type: 'button', class: 'btn btn--sm', onClick: () => ctx.navigateTo('viva') }, 'Try Student View')
+          ),
+          h('div', { class: 'lec-start-card' },
+            h('span', { class: 'lec-start-num' }, 'Step 3'),
+            h('h3', { class: 'lec-start-title' }, 'See class-wide weak topics'),
+            h('p', { class: 'lec-start-desc' }, 'When students finish vivas, topics they struggled with appear on the left — or preview an example class now.'),
+            h('button', {
+              type: 'button',
+              class: 'btn btn--sm',
+              onClick: () => {
+                const cb = document.getElementById('analytics-synthetic-toggle');
+                if (cb && !cb.checked) cb.click();
+              },
+            }, 'Preview Example Class')
+          )
+        )
       );
     }
     const isPending = rev.status === 'pending' || !rev.status;

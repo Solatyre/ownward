@@ -1656,46 +1656,36 @@ export function createVivaView(root, ctx) {
             })
           )
         ),
-        h(
-          'div',
-          { class: 'row row--between' },
-          h(
-            'div',
-            { class: 'row' },
-            h(
-              'button',
-              {
-                type: 'button',
-                class: 'btn btn--primary',
-                disabled: state.busy || state.assignments.length === 0,
-                onClick: startViva,
-              },
-              state.viva ? 'Reset / Restart Viva' : 'Start Live Viva'
-            ),
-            state.viva
-              ? h(
-                  'button',
-                  {
-                    type: 'button',
-                    class: 'btn btn--sm',
-                    onClick: () => {
-                      state.editingSubmission = !state.editingSubmission;
-                      render();
-                    },
-                  },
-                  state.editingSubmission ? 'View Highlighted Inspector' : 'Edit Submission'
-                )
-              : null
-          ),
-          state.focusLines.length > 0
-            ? chip(`Examiner Focus: Line ${state.focusLines.join(', ')}`, 'amber')
-            : null
-        ),
+        state.viva || state.focusLines.length > 0
+          ? h(
+              'div',
+              { class: 'row row--between' },
+              h(
+                'div',
+                { class: 'row' },
+                state.viva
+                  ? h(
+                      'button',
+                      {
+                        type: 'button',
+                        class: 'btn btn--sm',
+                        disabled: state.busy || state.assignments.length === 0,
+                        onClick: startViva,
+                      },
+                      'Restart Viva'
+                    )
+                  : null
+              ),
+              state.focusLines.length > 0
+                ? chip(`Examiner Focus: Line ${state.focusLines.join(', ')}`, 'amber')
+                : null
+            )
+          : null,
+        buildSubmissionViewer(assignment),
         h('label', { class: 'demo-session-option' },
           h('input', { id: 'viva-demo-mode', type: 'checkbox', checked: state.demoMode,
             disabled: Boolean(state.viva), onChange: (event) => { state.demoMode = event.target.checked; } }),
-          'Booth demo (cleared by Reset Demo). Untick to keep this session.'),
-        buildSubmissionViewer(assignment)
+          'Practice run (cleared when you click Reset)')
       ),
       buildRubricCard(assignment)
     );
@@ -1714,8 +1704,8 @@ export function createVivaView(root, ctx) {
           h(
             'div',
             null,
-            h('h2', { class: 'card-title' }, 'Dynamic Pedagogical Mode Stepper'),
-            h('p', { class: 'card-subtitle' }, 'Viva Supervisor adapts difficulty live based on claim grounding and rubric mastery')
+            h('h2', { class: 'card-title' }, 'How the examiner adapts'),
+            h('p', { class: 'card-subtitle' }, 'Difficulty adjusts automatically based on how clearly the student explains their work')
           ),
           state.viva
             ? chip(
@@ -1839,7 +1829,7 @@ export function createVivaView(root, ctx) {
                   class: 'btn btn--primary',
                   disabled: state.busy || state.streamingActive,
                   onClick: startViva,
-                }, 'Begin Oral Defense')
+                }, 'Start Live Viva')
               )
             : state.turns.map((msg, msgIdx) => {
                 const isExaminer = msg.role === 'examiner' || msg.role === 'assistant';
@@ -1919,7 +1909,7 @@ export function createVivaView(root, ctx) {
                     : null,
                   isExaminer
                     ? h('details', { class: 'turn-trace' },
-                        h('summary', null, '4-Agent Glass-Box Trace · ✓ AST Grounded · ✓ Guardrails Passed'),
+                        h('summary', null, 'How this question was checked · Grounded in submission · Safety checks passed'),
                         h('div', { class: 'turn-trace-steps' },
                           h('span', null, `① AST Analyst (${msg.focusLines && msg.focusLines.length ? `Line ${msg.focusLines.join(', ')}` : 'Submission scoped'})`),
                           h('span', null, `② Supervisor (${modeLabel(msg.mode || state.activeMode)})`),
