@@ -18,7 +18,7 @@ The contract asks for a foreground Python wait loop (bounded to 12 minutes). In 
 So the waiting step itself was blocked by permissions, not by the frontend or pitch workers. The workers may still be running; re-invoke the tester once both markers exist.
 
 ### Prerequisites observed (not executed)
-- Project root: `C:\Users\genie\Desktop\Projects\vivaprep-ai`
+- Project root: repository root (`./`)
 - `SPEC.md`, `TASKS.md`, `STATUS.md` are **not present** at the project root, so the demo script could not be read from SPEC.md. `pitch/demo-script.md` exists and should be used as the demo-script source instead.
 - Existing test assets: `tests/run_regression.py`, `tests/test_api_contracts.py`, `tests/test_cloud_provider_mocks.py`, `tests/test_mcp_and_static.py`, `tests/e2e/demo_e2e.py`, `tests/harness.py`, `tests/server_bootstrap.py`.
 - Swarm memory flagged `python tests/run_regression.py` and `python -m pytest -c tests/pytest.ini tests -q --tb=short` as recurring failures. `tests/pytest.ini` was not seen in the directory listing, so the second command is likely to fail as written.

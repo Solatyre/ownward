@@ -173,7 +173,7 @@ Run the deterministic 8-case eval harness directly in the UI (**Tab 4 → `Run 8
 ## Project Structure
 
 ```text
-vivaprep-ai/
+ownward/
 ├── api/                  # FastAPI backend, 4-agent orchestrator, AST analyzer, guardrails, SQLite store, 8-case evals
 ├── mcp/                  # Standalone Blackboard Learn JSON-RPC 2.0 MCP server + mcp.json
 ├── web/                  # Zero-build WCAG 2.2 AA frontend (4 themes, Voice-In, Read-Aloud, SSE streaming)

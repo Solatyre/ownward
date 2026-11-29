@@ -18,8 +18,8 @@
 
 ## Remaining publishing steps
 
-1. Review the final diff and create the release commit. Changes have not been committed or pushed by this preparation pass.
-2. Push to the existing repository, or rename the repository on GitHub and update the remote first. Current remote: `https://github.com/Solatyre/vivaprep-ai.git`.
+1. Release changes committed locally; publish to the new Ownward repository.
+2. Target repository: `https://github.com/Solatyre/ownward.git`.
 3. Add actual team members and contributions on Devpost.
 4. Record/upload the demo and add its real URL. A video has not been created by this documentation pass.
 5. Add the final repository URL and choose the event's actual Reply category.

@@ -22,7 +22,7 @@ Ownward makes coursework the start of a learning conversation, while keeping the
 
 - Paste the project story from [devpost.md](devpost.md).
 - Add the actual team members and their contributions; these have not been supplied.
-- Add the final GitHub URL after pushing. The current remote is `https://github.com/Solatyre/vivaprep-ai` until renamed externally.
+- Add the final GitHub URL after pushing. The current remote is `https://github.com/Solatyre/ownward` until renamed externally.
 - Record and upload the demonstration; no public video link has been supplied.
 - Use screenshots from `docs/screenshots/` rather than screenshots containing personal coursework records.
 - Select the event's actual Reply category and check its submission requirements.
