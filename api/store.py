@@ -1,4 +1,4 @@
-"""SQLite persistence layer for VivaPrep AI.
+"""SQLite persistence layer for Ownword.
 
 Stores assignments, vivas, ordered SSE turn event logs, atomic versioned HITL reviews,
 Blackboard MCP sync metadata, and observability telemetry in `api/data/vivaprep.sqlite3`
@@ -322,7 +322,7 @@ class VersionConflictError(RuntimeError):
 
 
 class VivaStore:
-    """Thread-safe SQLite store for VivaPrep AI."""
+    """Thread-safe SQLite store for Ownword."""
 
     def __init__(self, db_path: str | Path | None = None) -> None:
         env_path = os.environ.get("VIVAPREP_DB_PATH", "").strip()

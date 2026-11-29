@@ -84,7 +84,7 @@ function boot() {
         status.textContent = `Demo reset could not finish: ${err.message}`;
       }
       resetButton.disabled = false;
-      resetButton.textContent = '↻ Reset Demo';
+      resetButton.textContent = 'Reset';
     }
   });
 
@@ -100,9 +100,9 @@ function boot() {
   const initialized = new Set();
   const views = {};
 
-  function setRoleUi(role) {
-    const clean = role === 'lecturer' ? 'lecturer' : 'student';
-    document.documentElement.dataset.role = clean;
+  function setRoleUi(tabId) {
+    const clean = tabId === 'viva' ? 'student' : tabId === 'lecturer' ? 'lecturer' : null;
+    if (clean) document.documentElement.dataset.role = clean;
     for (const rb of roleButtons) {
       const on = rb.dataset.rolePick === clean;
       rb.classList.toggle('is-active', on);
@@ -113,9 +113,7 @@ function boot() {
   for (const rb of roleButtons) {
     rb.addEventListener('click', () => {
       const targetRole = rb.dataset.rolePick;
-      setRoleUi(targetRole);
-      if (targetRole === 'student') switchTab('viva');
-      else switchTab('lecturer');
+      switchTab(targetRole === 'student' ? 'viva' : 'lecturer', {}, true);
     });
   }
 
@@ -123,7 +121,7 @@ function boot() {
     emit: (ev, data) => eventBus.emit(ev, data),
     on: (ev, fn) => eventBus.on(ev, fn),
     updateHitlBadge,
-    navigateTo: (tabId, params = {}) => switchTab(tabId, params),
+    navigateTo: (tabId, params = {}) => switchTab(tabId, params, true),
   };
 
   initEngineSwitcher(ctx);
@@ -132,9 +130,9 @@ function boot() {
   views.lecturer = createLecturerView(panels.lecturer, ctx);
   views.evals = createEvalsView(panels.evals, ctx);
 
-  function switchTab(tabId, params = {}) {
+  function switchTab(tabId, params = {}, focusDestination = false) {
     if (!TAB_ORDER.includes(tabId)) return;
-    setRoleUi(tabId === 'viva' ? 'student' : 'lecturer');
+    setRoleUi(tabId);
 
     for (const btn of tabButtons) {
       const active = btn.dataset.tab === tabId;
@@ -150,7 +148,7 @@ function boot() {
     if (!initialized.has(tabId)) {
       initialized.add(tabId);
       if (views[tabId] && typeof views[tabId].init === 'function') {
-        views[tabId].init();
+        views[tabId].init(tabId === 'lecturer' ? params.reviewId || null : undefined);
       }
     } else if (tabId === 'lecturer') {
       views.lecturer.refresh(params.reviewId || null);
@@ -166,24 +164,30 @@ function boot() {
       }
     }
 
-    if (tabId === 'lecturer' && params.reviewId) {
-      views.lecturer.refresh(params.reviewId);
+    // The panel survives asynchronous content renders, so focus cannot be lost
+    // when an in-panel action hides its source or replaces destination content.
+    if (focusDestination && panels[tabId]) {
+      panels[tabId].tabIndex = -1;
+      panels[tabId].focus();
     }
 
     const activeBtn = tabButtons.find((b) => b.dataset.tab === tabId);
-    announce(`Switched to ${activeBtn ? activeBtn.textContent.trim() : tabId} tab`);
+    const tabName = activeBtn?.querySelector('.tab-label')?.textContent.trim() || tabId;
+    const crumb = document.getElementById('crumb-current');
+    if (crumb) crumb.textContent = tabName;
+    announce(`Switched to ${tabName} tab`);
   }
 
   for (const btn of tabButtons) {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     btn.addEventListener('keydown', (e) => {
       const idx = TAB_ORDER.indexOf(btn.dataset.tab);
-      if (e.key === 'ArrowRight') {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
         e.preventDefault();
         const next = TAB_ORDER[(idx + 1) % TAB_ORDER.length];
         switchTab(next);
         document.getElementById(`tab-btn-${next}`)?.focus();
-      } else if (e.key === 'ArrowLeft') {
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
         e.preventDefault();
         const prev = TAB_ORDER[(idx - 1 + TAB_ORDER.length) % TAB_ORDER.length];
         switchTab(prev);

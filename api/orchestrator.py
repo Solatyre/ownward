@@ -1,4 +1,4 @@
-"""4-Agent Level 3 Viva Orchestrator for VivaPrep AI.
+"""4-Agent Level 3 Viva Orchestrator for Ownword.
 
 Decoupled agents emitting real SSE `agent_step` events with `latency_ms` and enforcing
 a hard Python tool-call budget (`MAX_TOOLS_PER_TURN = 6`):

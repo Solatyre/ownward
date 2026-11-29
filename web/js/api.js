@@ -1,5 +1,5 @@
 /**
- * VivaPrep AI Fetch + SSE API Client
+ * Ownword Fetch + SSE API Client
  * Exact backend routes on http://127.0.0.1:8005
  */
 

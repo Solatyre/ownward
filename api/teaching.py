@@ -1,4 +1,4 @@
-"""Teaching -> Learning -> Assessment helpers for VivaPrep AI.
+"""Teaching -> Learning -> Assessment helpers for Ownword.
 
 Pure functions over persisted viva state. Everything here is a within-session rehearsal
 heuristic: learning deltas are NOT lasting learning or validated authorship evidence, and the

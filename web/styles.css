@@ -1,5 +1,5 @@
 /* ==========================================================================
-   VivaPrep AI — Editorial workspace design system
+   Ownword — Editorial workspace design system
    Flat surfaces, hairline rules, one teal accent, system type.
    WCAG 2.2 AA | 4 themes (Dark, Light, High Contrast AAA, Warm Dyslexia)
    Zero external assets | Responsive down to 320px
@@ -9,7 +9,6 @@
 
 :root {
   --font-sans: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-serif: Charter, 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   --font-mono: ui-monospace, 'Cascadia Code', SFMono-Regular, Consolas, 'Liberation Mono', monospace;
   --font-scale: 1;
   --letter-spacing: 0;
@@ -199,13 +198,12 @@ html[data-theme="warm"] {
 
 html[data-dyslexia="on"] {
   --font-sans: 'Verdana', 'Tahoma', 'Segoe UI', system-ui, sans-serif;
-  --font-serif: 'Verdana', 'Tahoma', 'Segoe UI', system-ui, sans-serif;
   --letter-spacing: 0.035em;
   --word-spacing: 0.12em;
   --line-height: 1.78;
 }
 
-/* Focus Mode */
+/* Focus Mode (the .a11y-toolbar is intentionally never hidden) */
 html[data-focus="on"] .status-cluster,
 html[data-focus="on"] .app-footer,
 html[data-focus="on"] .focus-hide {
@@ -281,43 +279,8 @@ button, input, select, textarea {
 [hidden], .tab-counter[hidden] { display: none !important; }
 
 /* Shell and header ----------------------------------------------------- */
-.app-shell { display: flex; flex-direction: column; min-height: 100vh; }
-
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  background: var(--bg-surface);
-  border-bottom: 1px solid var(--border-subtle);
-}
-html[data-theme="contrast"] .topbar { background: #000000; border-bottom: 2px solid #ffffff; }
-
-.topbar-inner {
-  max-width: 1360px;
-  margin: 0 auto;
-  padding: 14px 24px 6px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 20px;
-  flex-wrap: wrap;
-}
-
-.brand-cluster { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.brand-emblem { flex: 0 0 auto; display: grid; place-items: center; color: var(--accent-indigo-bright); }
-.brand-text { min-width: 0; }
-.brand-title-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-
-.brand-name {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: 1.3rem;
-  font-weight: 700;
-  letter-spacing: 0;
-  line-height: 1.15;
-}
-.brand-badge { display: none; }
-.brand-subtitle { margin: 2px 0 0; font-size: 0.86rem; color: var(--text-muted); }
+/* Sidebar, top bar and breadcrumb live in polish.css (dashboard shell). */
+.app-shell { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; }
 
 .status-cluster { display: flex; align-items: center; gap: 4px 14px; flex-wrap: wrap; }
 
@@ -358,45 +321,7 @@ html[data-theme="contrast"] .topbar { background: #000000; border-bottom: 2px so
 @media (max-width: 960px) { #pill-db { display: none; } }
 @media (max-width: 560px) { #pill-mcp { display: none; } .status-pill .status-label { display: none; } }
 
-/* Tabs and display preferences */
-.subbar {
-  max-width: 1360px;
-  margin: 0 auto;
-  padding: 4px 24px 0;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 8px 16px;
-  flex-wrap: wrap;
-}
-.primary-nav { min-width: 0; flex: 1 1 auto; }
-.tablist { display: flex; align-items: flex-end; gap: 2px; flex-wrap: wrap; }
-
-.tab-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 44px;
-  padding: 8px 14px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: 0.93rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease), background var(--dur) var(--ease);
-}
-.tab-btn:hover { color: var(--text-primary); background: var(--bg-elevated); }
-.tab-btn[aria-selected="true"] {
-  color: var(--text-primary);
-  font-weight: 650;
-  border-bottom-color: var(--accent-indigo-bright);
-}
-html[data-theme="contrast"] .tab-btn[aria-selected="true"] { background: #ffe600; color: #000000; border-bottom-color: #ffe600; }
-.tab-icon { display: none; }
-
+/* Display preferences */
 .tab-counter {
   display: inline-flex;
   align-items: center;
@@ -458,7 +383,6 @@ html[data-theme="contrast"] .a11y-toggle[aria-pressed="true"] { background: #ffe
 .card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
 .card-title {
   margin: 0;
-  font-family: var(--font-serif);
   font-size: 1.15rem;
   font-weight: 700;
   line-height: 1.3;
@@ -785,7 +709,7 @@ html[data-theme="contrast"] .code-line--focus { background: rgba(255, 230, 0, 0.
 .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
 .kpi-card { padding: 14px; border-radius: var(--radius-md); background: var(--bg-elevated); display: flex; flex-direction: column; gap: 4px; }
 .kpi-label { font-size: 0.84rem; font-weight: 500; color: var(--text-muted); }
-.kpi-value { font-family: var(--font-serif); font-size: 1.7rem; font-weight: 700; line-height: 1.15; }
+.kpi-value {font-size: 1.7rem; font-weight: 700; line-height: 1.15; }
 .kpi-sub { font-size: 0.82rem; color: var(--text-secondary); }
 
 .table-wrap { width: 100%; min-width: 0; max-width: 100%; overflow-x: auto; border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); }
@@ -809,13 +733,13 @@ html[data-theme="contrast"] .code-line--focus { background: rgba(255, 230, 0, 0.
 
 .dossier-report { gap: 24px; overflow-wrap: anywhere; }
 .dossier-eyebrow { color: var(--text-muted); font-size: 0.84rem; font-weight: 500; margin: 0 0 6px; }
-.dossier-title { font-family: var(--font-serif); font-size: clamp(1.25rem, 2vw, 1.7rem); line-height: 1.3; margin: 0 0 8px; }
+.dossier-title {font-size: clamp(1.25rem, 2vw, 1.7rem); line-height: 1.3; margin: 0 0 8px; }
 .dossier-advisory { display: block; padding: 0 0 0 12px; border-left: 3px solid var(--accent-amber); color: var(--text-secondary); font-size: 0.88rem; line-height: 1.5; margin: 14px 0 0; }
 .dossier-verdict { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding: 18px; border-radius: var(--radius-md); background: var(--bg-elevated); }
 .dossier-verdict > div { min-width: 0; }
-.dossier-verdict-text { font-family: var(--font-serif); font-size: 1.2rem; font-weight: 700; margin: 6px 0 0; }
+.dossier-verdict-text {font-size: 1.2rem; font-weight: 700; margin: 6px 0 0; }
 .dossier-score { display: flex; flex-direction: column; }
-.dossier-score strong { font-family: var(--font-serif); font-size: 2rem; line-height: 1.2; }
+.dossier-score strong {font-size: 2rem; line-height: 1.2; }
 .dossier-score span { font-size: 0.82rem; color: var(--text-muted); }
 .dossier-criterion { border: 0; border-top: 1px solid var(--border-subtle); padding: 14px 0 4px; border-radius: 0; }
 .dossier-criterion h4 { margin: 0; font-size: 1rem; }
@@ -880,7 +804,7 @@ html[data-theme="contrast"] .code-line--focus { background: rgba(255, 230, 0, 0.
 .lec-pause-card--rose { border-left-color: var(--accent-rose); }
 .lec-pause-card--emerald { border-left-color: var(--accent-emerald); }
 .lec-pause-head { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.lec-pause-title { margin: 0; font-family: var(--font-serif); font-size: 1.15rem; font-weight: 700; }
+.lec-pause-title { margin: 0;font-size: 1.15rem; font-weight: 700; }
 .lec-pause-explain { margin: 0; font-size: 0.92rem; color: var(--text-secondary); line-height: 1.5; overflow-wrap: anywhere; }
 
 .lec-stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
@@ -948,12 +872,11 @@ html[data-theme="contrast"] .status-pill--action { border: 1px solid var(--borde
 
 /* Small screens (320px safe) */
 @media (max-width: 520px) {
-  .topbar-inner, .subbar, .footer-inner { padding-inline: 12px; }
+  .footer-inner { padding-inline: 12px; }
   .card { padding: 14px; }
   .status-pill { white-space: normal; }
   .btn { white-space: normal; text-align: center; max-width: 100%; }
   .course-grid { grid-template-columns: minmax(0, 1fr); }
-  .tab-btn { padding-inline: 10px; }
 }
 @media (max-width: 400px) {
   .card-header > * { min-width: 0; max-width: 100%; }
@@ -971,10 +894,10 @@ html[data-theme="contrast"] .status-pill--action { border: 1px solid var(--borde
 /* Print: only the assessment dossier */
 @media print {
   body { background: white !important; color: black !important; }
-  .topbar, .app-footer, .skip-link, #sr-announcer, #demo-reset-status,
+  .sidebar, .topbar, .app-footer, .skip-link, #sr-announcer, #demo-reset-status,
   #panel-blackboard, #panel-lecturer, #panel-evals, .dossier-actions,
   .engine-dialog, .study-lab:not(.dossier-report .study-lab) { display: none !important; }
-  .viva-grid > .stack:first-child, .viva-grid > .stack:last-child > :not(#assessment-dossier) { display: none !important; }
+  .viva-grid > .stack.viva-reference, .viva-conversation > :not(#assessment-dossier) { display: none !important; }
   .app-shell, .workspace-main, .viva-grid, .viva-grid > .stack, #panel-viva { display: block !important; padding: 0 !important; margin: 0 !important; }
   #assessment-dossier { display: block !important; border: 0; padding: 0; box-shadow: none; }
   #assessment-dossier * { color: black !important; background: white !important; text-shadow: none !important; box-shadow: none !important; }

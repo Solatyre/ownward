@@ -1,5 +1,5 @@
 import { api } from './api.js';
-import { h, append, clear, chip, announce, clampPct, formatMs } from './dom.js';
+import { h, append, clear, chip, announce, clampPct, formatMs, pageHead, icon, disclosure, setDisclosureOpen } from './dom.js';
 
 export function createLecturerView(root, ctx) {
   const state = {
@@ -35,7 +35,169 @@ export function createLecturerView(root, ctx) {
     analyticsError: '',
     analyticsLoading: false,
     syntheticEnabled: false,
+
+    // Assessment overview (real sessions from api.listVivas; null = still loading)
+    vivas: null,
+    vivasError: '',
+    ovQuery: '',
+    ovStatus: 'all',
+    ovShowAll: false,
   };
+
+  const OV_LIMIT = 10;
+  const OV_STATUS = {
+    completed: { label: 'Completed', tone: 'emerald' },
+    paused: { label: 'Review required', tone: 'amber' },
+    active: { label: 'In progress', tone: '' },
+  };
+  // Anything that is neither completed nor paused counts as in progress.
+  const ovKey = (v) => (v && (v.status === 'completed' || v.status === 'paused') ? v.status : 'active');
+
+  async function loadVivas() {
+    state.vivasError = '';
+    try {
+      const res = await api.listVivas();
+      state.vivas = Array.isArray(res) ? res : res.items || res.vivas || [];
+    } catch (err) {
+      state.vivasError = `Could not load assessments: ${err.message}`;
+      if (!state.vivas) state.vivas = [];
+    } finally {
+      render();
+    }
+  }
+
+  function fmtDate(iso) {
+    const d = new Date(iso);
+    if (!iso || Number.isNaN(d.getTime())) return '—';
+    return d.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function ovFiltered() {
+    const q = state.ovQuery.trim().toLowerCase();
+    return (state.vivas || []).filter((v) => {
+      if (state.ovStatus !== 'all' && ovKey(v) !== state.ovStatus) return false;
+      if (!q) return true;
+      const hay = [v.student_name, v.course_code, v.assignment_title, OV_STATUS[ovKey(v)].label].join(' ').toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
+  function openAssessment(v) {
+    if (v.status === 'paused' && v.active_review_id) ctx.navigateTo('lecturer', { reviewId: v.active_review_id });
+    else ctx.navigateTo('viva', { vivaId: v.id });
+  }
+
+  function statCard(iconName, label, value) {
+    return h('div', { class: 'stat-card' },
+      h('div', { class: 'stat-label' }, icon(iconName, 18), h('span', null, label)),
+      h('p', { class: 'stat-value' }, value));
+  }
+
+  function buildOverview() {
+    const loading = state.vivas === null;
+    const list = state.vivas || [];
+    const n = (k) => (loading || state.vivasError ? '—' : String(list.filter((v) => ovKey(v) === k).length));
+    const total = loading || state.vivasError ? '—' : String(list.length);
+
+    const results = h('div', { class: 'ov-results', id: 'ov-results' });
+    const count = h('span', { class: 'ov-count muted', role: 'status' });
+
+    function fillResults() {
+      clear(results);
+      if (loading) {
+        count.textContent = '';
+        append(results, h('p', { class: 'ov-state', role: 'status' }, 'Loading assessments…'));
+        return;
+      }
+      if (state.vivasError) {
+        count.textContent = '';
+        append(results, h('div', { class: 'banner banner--rose', role: 'alert' },
+          h('p', { class: 'banner-body' }, state.vivasError),
+          h('button', { type: 'button', class: 'btn btn--sm', id: 'ov-retry', onClick: () => { state.vivas = null; render(); loadVivas(); } }, 'Retry')));
+        return;
+      }
+      if (!list.length) {
+        count.textContent = '';
+        append(results, h('div', { class: 'ov-state' },
+          h('p', { class: 'ov-state-title' }, 'No assessments yet'),
+          h('p', { class: 'muted' }, 'Practice vivas appear here as soon as a student starts one.'),
+          h('button', { type: 'button', class: 'btn btn--sm', onClick: () => ctx.navigateTo('viva') }, 'Open Student View')));
+        return;
+      }
+      const rows = ovFiltered();
+      count.textContent = `Showing ${Math.min(rows.length, state.ovShowAll ? rows.length : OV_LIMIT)} of ${rows.length}`;
+      if (!rows.length) {
+        append(results, h('div', { class: 'ov-state' },
+          h('p', { class: 'ov-state-title' }, 'No assessments match'),
+          h('p', { class: 'muted' }, 'Try a different search or status.'),
+          h('button', { type: 'button', class: 'btn btn--sm', id: 'ov-clear', onClick: () => { state.ovQuery = ''; state.ovStatus = 'all'; render(); } }, 'Clear filters')));
+        return;
+      }
+      const shown = state.ovShowAll ? rows : rows.slice(0, OV_LIMIT);
+      const th = (t, cls) => h('th', { scope: 'col', class: cls || null }, t);
+      append(results,
+        h('div', { class: 'table-wrap ov-table-wrap', tabindex: '0', role: 'region', 'aria-label': 'Recent assessments table' },
+          h('table', { class: 'data-table ov-table' },
+            h('thead', null, h('tr', null, th('Student'), th('Assessment'), th('Score'), th('Status'), th('Created'), th('Action', 'ov-th-action'))),
+            h('tbody', null, shown.map((v) => {
+              const meta = OV_STATUS[ovKey(v)];
+              const name = v.student_name || 'Student';
+              const review = v.status === 'paused' && v.active_review_id;
+              const course = [v.course_code, v.assignment_title].filter(Boolean).join(' · ') || '—';
+              return h('tr', null,
+                h('th', { scope: 'row', class: 'ov-student' }, name),
+                h('td', null, course),
+                h('td', { class: 'ov-score' }, v.status === 'completed' ? `${clampPct(v.overall_score)}%` : '—'),
+                h('td', null, h('span', { class: `chip status-chip${meta.tone ? ` chip--${meta.tone}` : ''}` }, meta.label)),
+                h('td', { class: 'ov-date' }, fmtDate(v.created_at)),
+                h('td', { class: 'ov-action' },
+                  h('button', { type: 'button', class: 'btn btn--sm', 'aria-label': `${review ? 'Review' : 'Open'} ${name}, ${course}`, onClick: () => openAssessment(v) }, review ? 'Review' : 'Open')));
+            })))),
+        rows.length > OV_LIMIT
+          ? h('button', { type: 'button', class: 'btn btn--sm btn--ghost ov-more', id: 'ov-more', onClick: () => { state.ovShowAll = !state.ovShowAll; render(); } },
+              state.ovShowAll ? 'Show fewer' : `Show all ${rows.length}`)
+          : null);
+    }
+    fillResults();
+
+    const statusSelect = h('select', {
+      id: 'ov-status', class: 'select ov-select',
+      onChange: (e) => { state.ovStatus = e.target.value; fillResults(); },
+    },
+      [['all', 'All statuses'], ['completed', 'Completed'], ['paused', 'Review required'], ['active', 'In progress']]
+        .map(([v, t]) => h('option', { value: v, selected: v === state.ovStatus }, t)));
+
+    const pending = state.reviews.filter((r) => r && (r.status === 'pending' || !r.status)).length;
+    const pendingHint = loading || state.vivasError ? 'Loading summary' : `${list.length} sessions · ${pending} awaiting guidance`;
+
+    return h('section', { class: 'ov stack', 'aria-labelledby': 'ov-title' },
+      pageHead('', 'Lecturer desk', 'Review students who need support, then check recent practice sessions.', 'ov-title'),
+      h('section', { id: 'lecturer-summary-disclosure', class: 'session-summary', 'aria-labelledby': 'session-summary-title' },
+        h('div', { class: 'session-summary-heading' },
+          h('h3', { id: 'session-summary-title' }, 'Session summary'),
+          h('p', { class: 'muted' }, pendingHint)),
+        h('div', { class: 'stat-grid', 'aria-busy': loading ? 'true' : 'false' },
+          statCard('file', 'Total sessions', total),
+          statCard('check', 'Completed', n('completed')),
+          statCard('flag', 'Review required', n('paused')),
+          statCard('clock', 'In progress', n('active')))),
+      buildQueueCard(),
+      h('section', { id: 'lecturer-assessments-disclosure', class: 'assessments-section', 'aria-labelledby': 'recent-assessments-title' },
+        h('div', { class: 'ov-bar' },
+          h('div', { class: 'ov-bar-title' }, h('h3', { id: 'recent-assessments-title', class: 'ov-heading' }, 'Recent assessments'), count),
+          h('div', { class: 'ov-controls' },
+            h('label', { class: 'ov-search' },
+              h('span', { class: 'sr-only' }, 'Search assessments'),
+              icon('search', 16),
+              h('input', {
+                id: 'ov-search', type: 'search', class: 'ov-search-input', placeholder: 'Search assessments…',
+                autocomplete: 'off', value: state.ovQuery,
+                onInput: (e) => { state.ovQuery = e.target.value; fillResults(); },
+              })),
+            h('label', { class: 'ov-select-wrap' }, h('span', { class: 'sr-only' }, 'Filter by status'), statusSelect),
+            h('button', { type: 'button', class: 'btn btn--sm btn--ghost', id: 'ov-refresh', onClick: () => loadVivas() }, 'Refresh'))),
+        results));
+  }
 
   async function loadAnalytics(restoreFocusId = null) {
     state.analyticsLoading = true;
@@ -463,7 +625,7 @@ export function createLecturerView(root, ctx) {
           'div',
           null,
           h('h2', { id: 'analytics-title', class: 'card-title' }, 'Class Misconception Heatmap'),
-          h('p', { class: 'card-subtitle' }, 'Real vivas only · Practice signals, never grades.')
+          h('p', { class: 'card-subtitle' }, 'Real vivas only · Each bar is the average practice score for that topic across students. Practice signals, never grades.')
         ),
         h(
           'button',
@@ -514,7 +676,7 @@ export function createLecturerView(root, ctx) {
       ctx.updateHitlBadge(pendingCount);
 
       if (focusReviewId && items.some((r) => String(r.id) === String(focusReviewId))) {
-        await selectReview(focusReviewId);
+        await selectReview(focusReviewId, false, true);
       } else if (items.length > 0) {
         const target = items.find((r) => r.status === 'pending') || items[0];
         await selectReview(target.id);
@@ -534,8 +696,12 @@ export function createLecturerView(root, ctx) {
 
   let selectSeq = 0;
 
-  async function selectReview(reviewId, focusGuidance = false) {
+  async function selectReview(reviewId, focusGuidance = false, reveal = false) {
     const seq = ++selectSeq;
+    // Only explicit user/navigation selections reveal the review; the default pending
+    // selection on load stays collapsed.
+    if (reveal || focusGuidance) setDisclosureOpen('lec-review', true);
+    if (focusGuidance) setDisclosureOpen('lec-coaching', true);
     const changed = String(reviewId) !== String(state.selectedReviewId);
     state.selectedReviewId = reviewId;
     state.errorMsg = '';
@@ -563,6 +729,9 @@ export function createLecturerView(root, ctx) {
     if (focusGuidance && ok) {
       pendingFocusId = null;
       document.getElementById('hitl-guidance-input')?.focus();
+    } else if (reveal && ok) {
+      pendingFocusId = null;
+      document.querySelector('#lecturer-review-disclosure > summary')?.focus();
     }
   }
 
@@ -571,6 +740,7 @@ export function createLecturerView(root, ctx) {
     if (!rev || state.busy) return;
     if (action === 'resume' && !state.guidanceText.trim()) {
       state.errorMsg = 'Please add a short hint or pick one of the coaching cues before resuming.';
+      setDisclosureOpen('lec-coaching', true);
       render();
       document.getElementById('hitl-guidance-input')?.focus();
       return;
@@ -660,17 +830,18 @@ export function createLecturerView(root, ctx) {
   }
 
   function buildQueueCard() {
-    const pendingCount = state.reviews.filter((r) => r.status === 'pending' || !r.status).length;
+    const pendingReviews = state.reviews.filter((r) => r.status === 'pending' || !r.status);
+    const pendingCount = pendingReviews.length;
     return h(
       'section',
-      { class: 'card stack', 'aria-labelledby': 'queue-title' },
+      { id: 'lecturer-queue-disclosure', class: 'attention-section stack', 'aria-labelledby': 'queue-title' },
       h(
         'div',
         { class: 'card-header', style: { marginBottom: '2px' } },
         h(
           'div',
           null,
-          h('h2', { id: 'queue-title', class: 'card-title' }, 'Students Waiting'),
+          h('h2', { id: 'queue-title', class: 'card-title' }, 'Needs your attention'),
           h(
             'p',
             { class: 'card-subtitle' },
@@ -691,11 +862,11 @@ export function createLecturerView(root, ctx) {
           state.busy ? 'Refreshing…' : 'Refresh'
         )
       ),
-      state.reviews.length > 0
+      pendingReviews.length > 0
         ? h(
             'ul',
             { class: 'lec-queue' },
-            state.reviews.map((r) => {
+            pendingReviews.map((r) => {
               const selected = String(r.id) === String(state.selectedReviewId);
               const name = r.student_name || 'A student';
               const done = r.status && r.status !== 'pending';
@@ -726,9 +897,9 @@ export function createLecturerView(root, ctx) {
                       class: selected ? 'btn btn--sm btn--primary' : 'btn btn--sm',
                       'aria-pressed': selected ? 'true' : 'false',
                       'aria-label': `Review student ${name}`,
-                      onClick: () => selectReview(r.id),
+                      onClick: () => selectReview(r.id, false, true),
                     },
-                    'Review student'
+                    'Review'
                   ),
                   !done
                     ? h(
@@ -868,7 +1039,7 @@ export function createLecturerView(root, ctx) {
         h('div', { class: 'lec-welcome-head' },
           h('h2', { class: 'card-title', style: { fontSize: '1.15rem' } }, 'Welcome to your Lecturer Desk'),
           h('p', { class: 'card-subtitle', style: { marginTop: '4px' } },
-            'VivaPrep runs short 1-on-1 oral check-ins on student coursework so you can verify understanding and spot class-wide weak topics — while keeping final grading authority in your hands.')
+            'Ownword runs short 1-on-1 oral check-ins on student coursework so you can verify understanding and spot class-wide weak topics — while keeping final grading authority in your hands.')
         ),
         h('div', { class: 'lec-start-grid' },
           h('div', { class: 'lec-start-card' },
@@ -891,8 +1062,10 @@ export function createLecturerView(root, ctx) {
               type: 'button',
               class: 'btn btn--sm',
               onClick: () => {
+                setDisclosureOpen('lec-insights', true);
                 const cb = document.getElementById('analytics-synthetic-toggle');
                 if (cb && !cb.checked) cb.click();
+                document.getElementById('lecturer-analytics-disclosure')?.scrollIntoView({ block: 'nearest' });
               },
             }, 'Preview Example Class')
           )
@@ -936,7 +1109,7 @@ export function createLecturerView(root, ctx) {
         chip(isPending ? 'Waiting for your cue' : 'Reviewed', isPending ? 'amber' : 'emerald')
       ),
       buildSummaryCardForReview(rev),
-      h(
+      disclosure('lec-coaching', 'Coaching guidance', h(
         'div',
         { class: 'stack', style: { gap: '10px', paddingTop: '2px' } },
         buildCoachingCues(isPending),
@@ -1006,13 +1179,10 @@ export function createLecturerView(root, ctx) {
             )
           )
         )
-      ),
-      submission
-        ? h(
-            'div',
-            { class: 'stack', style: { gap: '6px', paddingTop: '6px', borderTop: '1px solid var(--border-subtle)' } },
-            h('h3', { class: 'field-label', style: { margin: '0' } }, 'Student Submission Snapshot'),
-            h(
+      ), { id: 'lecturer-coaching-disclosure', hint: isPending ? 'Waiting for your cue' : 'Reviewed' }),
+      disclosure('lec-submission', 'Submission snapshot',
+        submission
+          ? h(
               'pre',
               {
                 class: 'code-block lec-submission-box',
@@ -1021,16 +1191,14 @@ export function createLecturerView(root, ctx) {
               },
               submission
             )
-          )
-        : h('p', { class: 'muted', style: { margin: '0' } }, 'No submission snapshot attached to this review.'),
-      evidence.length > 0
-        ? h(
-            'div',
-            { class: 'stack', style: { gap: '6px' } },
-            h('h3', { class: 'field-label', style: { margin: '0' } }, 'Recent student answers'),
-            evidence.map((ev) => h('blockquote', { class: 'lec-quote' }, String((ev && (ev.quote || ev.text)) || ev || '')))
-          )
-        : null,
+          : h('p', { class: 'muted', style: { margin: '0' } }, 'No submission snapshot attached to this review.'),
+        { id: 'lecturer-submission-disclosure' }),
+      disclosure('lec-answers', 'Recent student answers',
+        evidence.length > 0
+          ? h('div', { class: 'stack', style: { gap: '6px' } },
+              evidence.map((ev) => h('blockquote', { class: 'lec-quote' }, String((ev && (ev.quote || ev.text)) || ev || ''))))
+          : h('p', { class: 'muted', style: { margin: '0' } }, 'No recent answers recorded.'),
+        { id: 'lecturer-answers-disclosure', hint: evidence.length ? `${evidence.length}` : null }),
       technicalDetails(rev),
       h(
         'p',
@@ -1050,7 +1218,7 @@ export function createLecturerView(root, ctx) {
           state.authorOpen = e.target.open;
         },
       },
-      h('summary', { class: 'card-title lec-drawer-title' }, '+ Create Custom Viva Assignment & Rubric'),
+      h('summary', { class: 'card-title lec-drawer-title' }, 'Create an assignment'),
       h(
         'form',
         { class: 'stack', style: { paddingTop: '12px' }, onSubmit: createNewAssignment },
@@ -1182,12 +1350,14 @@ export function createLecturerView(root, ctx) {
     if (active && active !== document.body && root.contains(active) && active.id) {
       pendingFocusId = active.id;
     }
+    // Counts, pending reviews and recent assessments remain visible. Secondary tools collapse.
     clear(root);
     append(
       root,
       h(
         'div',
-        { class: 'stack' },
+        { class: 'stack page-stack' },
+        buildOverview(),
         state.errorMsg
           ? h('div', { class: 'banner banner--rose', role: 'alert' }, h('p', { class: 'banner-body' }, state.errorMsg))
           : null,
@@ -1210,12 +1380,9 @@ export function createLecturerView(root, ctx) {
                 : null
             )
           : null,
-        h(
-          'div',
-          { class: 'split-grid lec-workspace-grid' },
-          h('div', { class: 'stack' }, buildQueueCard(), buildHeatmapCard()),
-          buildDetailCard()
-        ),
+        disclosure('lec-review', 'Student review', buildDetailCard(),
+          { id: 'lecturer-review-disclosure', hint: state.selectedDetail ? (state.selectedDetail.student_name || 'Student') : null }),
+        disclosure('lec-insights', 'Class insights', buildHeatmapCard(), { id: 'lecturer-analytics-disclosure', hint: state.analytics ? `${(state.analytics.criteria || []).length} topics · ${state.analytics.cohort_size || 0} ${state.analytics.cohort_size === 1 ? 'session' : 'sessions'}` : 'Loading topic scores' }),
         buildAuthoringDetails()
       )
     );
@@ -1232,12 +1399,14 @@ export function createLecturerView(root, ctx) {
   }
 
   return {
-    init: () => {
+    init: (reviewId = null) => {
       loadAnalytics();
-      return loadReviews();
+      loadVivas();
+      return loadReviews(reviewId);
     },
     refresh: (reviewId = null) => {
       loadAnalytics();
+      loadVivas();
       return loadReviews(reviewId);
     },
   };

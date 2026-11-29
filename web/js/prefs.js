@@ -56,7 +56,7 @@ export function applyPrefs(prefs = currentPrefs) {
   const focusBtn = document.getElementById('btn-focus-mode');
   if (focusBtn) {
     focusBtn.setAttribute('aria-pressed', prefs.focus ? 'true' : 'false');
-    focusBtn.textContent = prefs.focus ? 'Focus: On' : 'Focus Mode';
+    focusBtn.textContent = prefs.focus ? 'Focus: On' : 'Focus: Off';
   }
 
   const resetBtn = document.getElementById('btn-font-reset');
@@ -68,6 +68,27 @@ export function applyPrefs(prefs = currentPrefs) {
 export function initPrefs() {
   currentPrefs = loadPrefs();
   applyPrefs(currentPrefs);
+
+  const readingMenu = document.getElementById('reading-tools-menu');
+  if (readingMenu) {
+    const closeReading = (restoreFocus = false) => {
+      readingMenu.open = false;
+      if (restoreFocus) readingMenu.querySelector('summary')?.focus();
+    };
+    document.getElementById('btn-close-reading')?.addEventListener('click', () => closeReading(true));
+    document.addEventListener('pointerdown', (event) => {
+      if (readingMenu.open && !readingMenu.contains(event.target)) closeReading();
+    });
+    readingMenu.addEventListener('focusout', (event) => {
+      if (event.relatedTarget && !readingMenu.contains(event.relatedTarget)) closeReading();
+    });
+    readingMenu.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !readingMenu.open) return;
+      e.preventDefault();
+      readingMenu.open = false;
+      readingMenu.querySelector('summary')?.focus();
+    });
+  }
 
   const themeSelect = document.getElementById('theme-select');
   if (themeSelect) {

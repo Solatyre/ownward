@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ownword — Practice vivas with lecturer oversight</title>
+<meta name="description" content="Ownword (VivaPrep AI): AI practice vivas grounded in a student's own code or essay, with targeted study and a lecturer who keeps the final say.">
+<style>
+:root {
+  --bg: #fbfaf7;
+  --surface: #ffffff;
+  --surface-2: #f2efe8;
+  --text: #1c1b19;
+  --muted: #55524b;
+  --line: #e2ddd2;
+  --accent: #1f5f4a;
+  --accent-text: #ffffff;
+  --accent-soft: #e3efe9;
+  --code-bg: #1c1b19;
+  --code-text: #f2efe8;
+  --shadow: 0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #131412;
+    --surface: #1b1d1a;
+    --surface-2: #232622;
+    --text: #ecebe6;
+    --muted: #b3b0a7;
+    --line: #33362f;
+    --accent: #7fd1b0;
+    --accent-text: #0e1a15;
+    --accent-soft: #1f2e27;
+    --code-bg: #0c0d0b;
+    --code-text: #ecebe6;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible, .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+.skip { position: absolute; left: -9999px; top: 0; }
+.skip:focus { left: 16px; top: 16px; background: var(--surface); padding: 8px 12px; z-index: 10; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+header.top { border-bottom: 1px solid var(--line); }
+header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; flex-wrap: wrap; }
+.brand { font-weight: 700; font-size: 1.15rem; color: var(--text); text-decoration: none; letter-spacing: -.01em; }
+.brand span { color: var(--muted); font-weight: 500; font-size: .9rem; margin-left: 6px; }
+nav ul { list-style: none; display: flex; gap: 16px; margin: 0; padding: 0; flex-wrap: wrap; }
+nav a { color: var(--muted); text-decoration: none; font-size: .95rem; }
+nav a:hover { color: var(--text); text-decoration: underline; }
+.hero { padding: 72px 0 48px; }
+.eyebrow { display: inline-block; font-size: .85rem; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; margin: 0 0 16px; }
+h1 { font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.1; letter-spacing: -.02em; margin: 0 0 20px; max-width: 18ch; }
+.lede { font-size: clamp(1.05rem, 2.4vw, 1.3rem); color: var(--muted); max-width: 60ch; margin: 0 0 28px; }
+.actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.btn { display: inline-block; padding: 12px 20px; border-radius: 10px; font-weight: 600; text-decoration: none; border: 1px solid var(--line); color: var(--text); background: var(--surface); }
+.btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.btn:hover { filter: brightness(1.05); text-decoration: underline; }
+.hero-shot { margin-top: 48px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); }
+section { padding: 56px 0; }
+section + section { border-top: 1px solid var(--line); }
+h2 { font-size: clamp(1.5rem, 4vw, 2.1rem); letter-spacing: -.01em; margin: 0 0 8px; }
+.sub { color: var(--muted); margin: 0 0 32px; max-width: 62ch; }
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+.card h3 { margin: 0 0 6px; font-size: 1.1rem; }
+.card p { margin: 0; color: var(--muted); font-size: .98rem; }
+ol.steps { list-style: none; counter-reset: s; padding: 0; margin: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+ol.steps li { counter-increment: s; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+ol.steps li::before { content: counter(s); display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: var(--accent-text); font-weight: 700; margin-bottom: 10px; }
+ol.steps strong { display: block; margin-bottom: 4px; }
+ol.steps span { color: var(--muted); font-size: .98rem; }
+.arch { margin-top: 24px; background: var(--surface-2); border-radius: 12px; padding: 20px; font-size: .95rem; color: var(--muted); }
+.shots { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+figure img { border-bottom: 1px solid var(--line); }
+figcaption { padding: 12px 16px; font-size: .95rem; color: var(--muted); }
+figcaption strong { color: var(--text); }
+.tracks { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.tracks li { border-left: 4px solid var(--accent); background: var(--surface); padding: 14px 16px; border-radius: 0 10px 10px 0; }
+.tracks strong { display: block; }
+.tracks span { color: var(--muted); font-size: .95rem; }
+pre { background: var(--code-bg); color: var(--code-text); padding: 18px; border-radius: 12px; overflow-x: auto; font-size: .9rem; line-height: 1.55; margin: 0 0 16px; }
+code { font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; }
+p code, li code { background: var(--surface-2); padding: 1px 6px; border-radius: 5px; font-size: .92em; }
+.note { color: var(--muted); font-size: .95rem; }
+footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--muted); font-size: .95rem; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#main">Ownword<span>VivaPrep AI</span></a>
+    <nav aria-label="Page sections">
+      <ul>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#screens">Screens</a></li>
+        <li><a href="#run">Run it</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap hero">
+    <p class="eyebrow">Built for Reply — AI on Campus UK</p>
+    <h1>Can you explain the work you handed in?</h1>
+    <p class="lede">Ownword turns a student's own code or essay into a practice viva. Questions cite their actual lines and rubric. Weak spots get a study card and a real retry. Lecturers review the evidence and keep the final say.</p>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/Solatyre/vivaprep-ai">View on GitHub</a>
+      <a class="btn" href="slides.html">Pitch deck</a>
+    </div>
+    <div class="hero-shot">
+      <img src="img/vivaprep-viva.png" width="1280" height="900" alt="Ownword live viva workspace: an examiner question that cites specific lines of the student's code, with rubric chips and an answer composer.">
+    </div>
+  </div>
+
+  <section id="features" aria-labelledby="features-h">
+    <div class="wrap">
+      <h2 id="features-h">What it does</h2>
+      <p class="sub">AI can write coursework in seconds. Understanding still has to be shown. Ownword makes oral practice affordable and keeps humans in charge.</p>
+      <div class="grid">
+        <div class="card"><h3>Grounded questions</h3><p>The examiner asks about the student's real functions, lines and claims, using Python AST and structural essay analysis.</p></div>
+        <div class="card"><h3>Adaptive examiner</h3><p>Strong answers escalate to Devil's Advocate. Struggling students get Supportive Scaffold instead of a harder quiz.</p></div>
+        <div class="card"><h3>Lecturer in the loop</h3><p>Three circular answers pause the session. The lecturer adds guidance and resumes the same viva. Stale resumes are rejected.</p></div>
+        <div class="card"><h3>Teach, retry, compare</h3><p>The weakest criterion opens a study card from the lecture notes. Only the student's own typed retry is scored, shown as Before to After.</p></div>
+        <div class="card"><h3>Blackboard Learn MCP</h3><p>Import from a labelled sandbox, a course export or the opt-in REST API. Hidden prompt injections are quarantined before storage.</p></div>
+        <div class="card"><h3>Works with zero keys</h3><p>A local structural engine runs everything offline. OpenAI, Gemini or Anthropic can be added; keys entered in-app stay in memory only.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <h2 id="how-h">How it works</h2>
+      <p class="sub">Every student answer streams through four stages, with guardrails enforced in Python code rather than prompt instructions.</p>
+      <ol class="steps">
+        <li><strong>Code &amp; Rubric Analyst</strong><span>Targets exact lines and rubric criteria in the submission.</span></li>
+        <li><strong>Viva Supervisor</strong><span>Checks claims against the work, updates scores and switches mode or pauses for a lecturer.</span></li>
+        <li><strong>Examiner Persona</strong><span>Asks the next question in the right mode, through a 3-tier engine: cloud, local CLI or local AST.</span></li>
+        <li><strong>Integrity Gate</strong><span>Blocks prompt injection, prevents answer-key leaks, redacts student PII before any cloud call.</span></li>
+      </ol>
+      <p class="arch">Browser (ES modules, no build, no CDN) → FastAPI with REST and Server-Sent Events → four-stage orchestrator + guardrails → SQLite. Course data arrives through a standalone Blackboard MCP server (JSON-RPC 2.0). Eight automated eval cases run on an isolated database: currently 8/8 passing.</p>
+    </div>
+  </section>
+
+  <section id="screens" aria-labelledby="screens-h">
+    <div class="wrap">
+      <h2 id="screens-h">Screens</h2>
+      <p class="sub">Captured from the running app. Course content is labelled demonstration data.</p>
+      <div class="shots">
+        <figure>
+          <img src="img/vivaprep-lecturer.png" width="1280" height="900" loading="lazy" alt="Lecturer Desk showing a paused student session waiting for review, with controls to add guidance and resume the viva.">
+          <figcaption><strong>Lecturer Desk.</strong> Paused sessions wait for a human decision.</figcaption>
+        </figure>
+        <figure>
+          <img src="img/vivaprep-evals.png" width="1280" height="1203" loading="lazy" alt="Safety checks screen listing the eight automated eval cases and their pass results.">
+          <figcaption><strong>Safety checks.</strong> Eight deterministic eval cases, run on demand.</figcaption>
+        </figure>
+        <figure>
+          <img src="img/vivaprep-blackboard.png" width="1280" height="1833" loading="lazy" alt="Blackboard import screen: a University of Sheffield sandbox course extracted via the MCP server, with a planted prompt injection quarantined.">
+          <figcaption><strong>Blackboard import.</strong> A planted injection is quarantined before the viva sees it.</figcaption>
+        </figure>
+        <figure>
+          <img src="img/vivaprep-viva.png" width="1280" height="900" loading="lazy" alt="Live viva workspace with a line-cited examiner question and the student answer composer.">
+          <figcaption><strong>Live viva.</strong> Questions cite the student's own lines.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="tracks" aria-labelledby="tracks-h">
+    <div class="wrap">
+      <h2 id="tracks-h">Tracks targeted</h2>
+      <p class="sub">Where Ownword fits. Alignment with published themes, not a claim of eligibility.</p>
+      <ul class="tracks">
+        <li><strong>Reply — AI on Campus UK</strong><span>Rethinking assessment, learning and the lecturer's role.</span></li>
+        <li><strong>OpenAI Everyday Access</strong><span>Runs with zero API keys; optional cloud models.</span></li>
+        <li><strong>SWICS Inclusive Hack</strong><span>Keyboard-first, optional voice, high-contrast and dyslexia-friendly themes.</span></li>
+        <li><strong>TechVision Unique Stack</strong><span>MCP server, Python AST analysis, zero-build frontend.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="run" aria-labelledby="run-h">
+    <div class="wrap">
+      <h2 id="run-h">Run it locally</h2>
+      <p class="sub">Python 3.10+. No API keys needed.</p>
+<pre><code>git clone https://github.com/Solatyre/vivaprep-ai
+cd vivaprep-ai
+python -m pip install -r api/requirements.txt
+
+# Windows
+powershell -NoProfile -ExecutionPolicy Bypass -File .\run.ps1 -Port 8005
+
+# macOS / Linux
+python3 -m uvicorn api.main:app --host 127.0.0.1 --port 8005</code></pre>
+      <p class="note">Then open <code>http://127.0.0.1:8005/</code>. Scores are heuristic and advisory; they do not establish authorship or misconduct. The learning delta is one session's change, not proof of lasting learning.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Ownword (VivaPrep AI) — hackathon prototype, 2026.</span>
+    <span><a href="https://github.com/Solatyre/vivaprep-ai">Source on GitHub</a> · <a href="slides.html">Pitch deck</a></span>
+  </div>
+</footer>
+</body>
+</html>

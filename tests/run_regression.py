@@ -1,4 +1,4 @@
-"""One-command regression for VivaPrep AI (static gates, API contracts, stdio MCP, Playwright demo walk).
+"""One-command regression for Ownword (static gates, API contracts, stdio MCP, Playwright demo walk).
 
 Run:  python tests/run_regression.py
 Output: tests/artifacts/regression/*.log and tests/artifacts/regression/summary.json

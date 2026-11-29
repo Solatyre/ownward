@@ -1,4 +1,4 @@
-"""Programmatic Python guardrails for VivaPrep AI.
+"""Programmatic Python guardrails for Ownword.
 
 All safety policies are enforced deterministically in Python code — never by prompt alone:
 - LocalOriginMiddleware: loopback-only binding, same-origin check on mutating /api/* routes,
@@ -176,7 +176,7 @@ class LocalOriginMiddleware(BaseHTTPMiddleware):
         if not _host_is_loopback(client_host):
             return JSONResponse(
                 status_code=403,
-                content={"detail": "VivaPrep AI only accepts loopback requests (127.0.0.1 / localhost)."},
+                content={"detail": "Ownword only accepts loopback requests (127.0.0.1 / localhost)."},
             )
 
         path = request.url.path

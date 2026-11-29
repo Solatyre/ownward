@@ -1,4 +1,4 @@
-"""Multi-Tier Live AI Engine for VivaPrep AI.
+"""Multi-Tier Live AI Engine for Ownword.
 
 Tier 1 — Cloud API (httpx, 12s timeout, PII-redacted before egress):
   - OpenAI    (`OPENAI_API_KEY`, default `gpt-4o-mini` / `OPENAI_MODEL`)
@@ -212,7 +212,7 @@ def _build_cloud_prompt(context: dict[str, Any]) -> tuple[str, str, int]:
         for r in rubric
     )
     system_prompt = (
-        "You are VivaPrep AI, a fair, rigorous UK university oral & code-defense viva examiner. "
+        "You are Ownword, a fair, rigorous UK university oral & code-defense viva examiner. "
         f"{_mode_instructions(mode)}\n"
         "STRICT RULES:\n"
         "1. Reference exact line numbers and real identifiers/claims from the student's submission.\n"

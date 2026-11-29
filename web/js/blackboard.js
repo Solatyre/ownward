@@ -1,5 +1,5 @@
 import { api } from './api.js';
-import { h, append, clear, chip, announce, formatMs } from './dom.js';
+import { h, append, clear, chip, announce, formatMs, pageHead, disclosure, setDisclosureOpen } from './dom.js';
 
 const DEFAULT_INSTITUTIONS = [
   {
@@ -285,8 +285,8 @@ export function createBlackboardView(root, ctx) {
       appendTraces(res.trace || res.rpc_trace || res.traces || []);
       const syncedId =
         (res.assignment && res.assignment.id) || res.assignment_id || res.id || pack.id;
-      state.infoMsg = `Synced "${pack.title || syncedId}" into VivaPrep AI SQLite store.`;
-      announce('Synced Blackboard assignment into VivaPrep AI. Opening Live Viva.');
+      state.infoMsg = `Synced "${pack.title || syncedId}" into Ownword SQLite store.`;
+      announce('Synced Blackboard assignment into Ownword. Opening Live Viva.');
       ctx.emit('assignment-synced', { assignmentId: syncedId });
       ctx.navigateTo('viva', { assignmentId: syncedId });
     } catch (err) {
@@ -365,8 +365,14 @@ export function createBlackboardView(root, ctx) {
     }
   }
 
+  // Auto-reveal only when something new appears, so manual open/closed state survives refreshes.
+  let lastShownPack = null;
+  let lastShownError = '';
+  let lastTraceErrors = 0;
+
   function render() {
     clear(root);
+    const traceErrors = state.traces.filter((t) => t.status === 'error').length;
 
     const activeInst = getActiveInstitution();
     const activeDomain = extractDomain(activeInst.base_url);
@@ -403,7 +409,7 @@ export function createBlackboardView(root, ctx) {
         h(
           'div',
           null,
-          h('h2', { class: 'card-title' }, 'Blackboard Learn MCP Sync Studio'),
+          h('h3', { class: 'card-title' }, 'Blackboard Learn MCP Sync Studio'),
           h(
             'p',
             { class: 'card-subtitle' },
@@ -449,17 +455,16 @@ export function createBlackboardView(root, ctx) {
         )
       ),
 
-      h(
-        'details',
-        { class: 'quick-test-details' },
-        h('summary', null, 'Standard MCP Client Configuration (mcp.json · Claude Desktop / Cursor / Antigravity)', h('span', { class: 'muted' }, 'Toggle ▾')),
+      disclosure(
+        'bb-mcp-config',
+        'MCP client configuration',
         h(
           'div',
-          { class: 'stack', style: { marginTop: '10px', gap: '8px' } },
+          { class: 'stack', style: { gap: '8px' } },
           h(
             'div',
             { class: 'row row--between' },
-            h('span', { class: 'muted', style: { fontSize: '0.8rem' } }, 'Runs over stdio with zero login-wall scraping.'),
+            h('span', { class: 'muted', style: { fontSize: '0.8rem' } }, 'mcp.json for Claude Desktop / Cursor / Antigravity. Runs over stdio with zero login-wall scraping.'),
             h(
               'button',
               { type: 'button', class: 'btn btn--sm btn--primary', onClick: copyMcpConfig },
@@ -467,11 +472,13 @@ export function createBlackboardView(root, ctx) {
             )
           ),
           h('pre', { class: 'code-block' }, getMcpConfigText())
-        )
-      ),
+        ),
+        { id: 'bb-mcp-config-disclosure' }
+      )
+    );
 
-      // 3-Mode Source Switcher
-      h(
+    // 3-Mode Source Switcher (lives in the source disclosure, not the setup one)
+    const sourceSwitcher = h(
         'div',
         { class: 'source-switcher', role: 'group', 'aria-label': 'Blackboard ingestion source' },
         getSources().map((src) =>
@@ -482,6 +489,7 @@ export function createBlackboardView(root, ctx) {
               class: 'btn source-btn',
               'aria-pressed': state.source === src.id ? 'true' : 'false',
               onClick: () => {
+                setDisclosureOpen('bb-source', true);
                 state.source = src.id;
                 state.errorMsg = '';
                 state.infoMsg = '';
@@ -508,7 +516,6 @@ export function createBlackboardView(root, ctx) {
             )
           )
         )
-      )
     );
 
     // Source Controls Area
@@ -651,7 +658,7 @@ export function createBlackboardView(root, ctx) {
           ),
           activeInst.id !== 'custom' && activeDomain ? chip(activeDomain, 'emerald') : null
         ),
-        h(
+        disclosure('bb-connection', 'Connection & credentials', [h(
           'div',
           { class: 'row' },
           h(
@@ -685,7 +692,7 @@ export function createBlackboardView(root, ctx) {
               },
             })
           )
-        ),
+        )], { id: 'bb-connection-disclosure', hint: activeDomain || null, autoOpen: Boolean(state.errorMsg) && state.errorMsg !== lastShownError }),
         h(
           'div',
           { class: 'row' },
@@ -716,7 +723,7 @@ export function createBlackboardView(root, ctx) {
                 pack.institution_name ? chip(pack.institution_name, 'indigo') : null,
                 pack.vle_url ? chip(extractDomain(pack.vle_url), 'sky') : null
               ),
-              h('p', { class: 'card-subtitle' }, pack.description || 'Sanitized rubric criteria and student submission ready for VivaPrep AI')
+              h('p', { class: 'card-subtitle' }, pack.description || 'Sanitized rubric criteria and student submission ready for Ownword')
             ),
             h(
               'button',
@@ -726,7 +733,7 @@ export function createBlackboardView(root, ctx) {
                 disabled: state.syncing,
                 onClick: syncAndStartViva,
               },
-              state.syncing ? 'Syncing…' : 'Sync to VivaPrep AI → Start Live Viva'
+              state.syncing ? 'Syncing…' : 'Sync to Ownword → Start Live Viva'
             )
           ),
 
@@ -779,7 +786,7 @@ export function createBlackboardView(root, ctx) {
                 )
               ),
 
-          h(
+          disclosure('bb-evidence', 'Extracted evidence', h(
             'div',
             { class: 'split-grid' },
             h(
@@ -801,22 +808,17 @@ export function createBlackboardView(root, ctx) {
               h('h4', { class: 'card-title', style: { fontSize: '0.88rem' } }, 'Extracted Student Submission Preview'),
               h('pre', { class: 'code-block', style: { maxHeight: '280px' } }, pack.sample_submission || '(No submission text found)')
             )
-          )
+          ), { id: 'bb-evidence-disclosure', hint: `${(pack.rubric || []).length} criteria` })
         )
       : null;
 
     // Collapsible JSON-RPC 2.0 Tool Trace Table
-    const traceCard = h(
-      'details',
-      { class: 'card', open: state.traces.length > 0 },
-      h(
-        'summary',
-        { style: { cursor: 'pointer', fontWeight: '750', fontSize: '0.92rem' } },
-        `JSON-RPC 2.0 MCP Tool Trace (${state.traces.length} call${state.traces.length === 1 ? '' : 's'})`
-      ),
+    const traceCard = disclosure(
+      'bb-trace',
+      `Connection activity (${state.traces.length} call${state.traces.length === 1 ? '' : 's'})`,
       h(
         'div',
-        { class: 'table-wrap', style: { marginTop: '12px' } },
+        { class: 'table-wrap' },
         state.traces.length > 0
           ? h(
               'table',
@@ -851,23 +853,38 @@ export function createBlackboardView(root, ctx) {
               )
             )
           : h('div', { class: 'empty-state' }, 'Interact with Blackboard MCP above to inspect live JSON-RPC 2.0 traces.')
-      )
+      ),
+      { id: 'bb-trace-disclosure', autoOpen: traceErrors > lastTraceErrors }
     );
+    lastTraceErrors = traceErrors;
+
+    const setupDisclosure = disclosure('bb-setup', 'Choose your university', topBanner,
+      { id: 'bb-setup-disclosure', hint: activeInst.name });
+    const sourceDisclosure = disclosure('bb-source', 'Import a course or submission',
+      h('div', { class: 'stack' }, sourceSwitcher, sourceBody),
+      { id: 'bb-source-disclosure', hint: (getSources().find((s) => s.id === state.source) || {}).title || null });
+    const previewDisclosure = pack
+      ? disclosure('bb-preview', 'Extracted pack & preview', previewCard,
+          { id: 'bb-preview-disclosure', hint: pack.course_code || null, autoOpen: pack !== lastShownPack })
+      : null;
+    lastShownPack = pack;
+    lastShownError = state.errorMsg;
 
     append(
       root,
       h(
         'div',
-        { class: 'stack' },
-        topBanner,
+        { class: 'stack page-stack' },
+        pageHead('02', 'Import Course', 'Pick your university, then load a rubric and submission from the sandbox, an export file or Blackboard.'),
         state.errorMsg
           ? h('div', { class: 'banner banner--rose', role: 'alert' }, h('p', { class: 'banner-body' }, state.errorMsg))
           : null,
         state.infoMsg
           ? h('div', { class: 'banner banner--emerald', role: 'status' }, h('p', { class: 'banner-body' }, state.infoMsg))
           : null,
-        sourceBody,
-        previewCard,
+        setupDisclosure,
+        sourceDisclosure,
+        previewDisclosure,
         traceCard
       )
     );

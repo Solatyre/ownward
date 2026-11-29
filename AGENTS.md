@@ -1,7 +1,7 @@
 # VivaPrep AI — Swarm Rules & Architecture Contract
 
 ## Project Root & Live URL
-- Root: `C:/Users/genie/Desktop/Projects/vivaprep-ai`
+- Root: repository root (this folder)
 - Local server: `powershell -NoProfile -ExecutionPolicy Bypass -File .\run.ps1 -Port 8005` -> `http://127.0.0.1:8005/`
 - Target track: **Reply — AI on Campus UK (Levels 1, 2 & 3)** + OpenAI Everyday Access + SWICS Inclusive Hack + TechVision Unique Stack.
 
